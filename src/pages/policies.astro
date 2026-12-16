@@ -11,6 +11,7 @@ const policies = [
     items: [
       'Check-in: after 3:00 PM',
       'Check-out: before 11:00 AM',
+      'Overnight stays require a reservation. Guests and their vehicles must leave by check-out time on the last day of the reservation.',
       'If you need a different arrangement, reach out in advance and we\'ll do our best to accommodate.',
     ],
   },
@@ -50,7 +51,7 @@ const policies = [
   {
     title: 'Smoking & Vaping',
     items: [
-      'No smoking or vaping in or within 100 feet of any structure.',
+      'No smoking or vaping anywhere on the property because of the fire risk.',
       'A $500 fee applies if anyone in your party smokes or vapes near structures.',
     ],
   },
@@ -97,6 +98,26 @@ const policies = [
     items: [
       'The final stretch to High Camp is a gravel forest road. Guests assume responsibility for vehicle damage on forest roads.',
       'See our <a href="/getting-here" class="text-cobalt hover:underline">Getting Here</a> page for road details and a preview video.',
+    ],
+  },
+  {
+    title: 'Guest Conduct',
+    items: [
+      'We may ask guests to leave, without a refund, if they endanger people or property, break the rules on this page, or keep disturbing other guests.',
+    ],
+  },
+  {
+    title: 'Accessibility',
+    items: [
+      'Each cabin has two queen bunk beds. The yurt has a queen bed and a pull-out bed on the main floor, and a loft with two full beds that guests reach by a ladder.',
+      'The last stretch of road to High Camp is gravel.',
+      'Contact us before you book with questions about steps, doorways, bathrooms, or paths.',
+    ],
+  },
+  {
+    title: 'Safety at High Camp',
+    items: [
+      'High Camp is a remote mountain property, and staff are not always there. Hazards include steep and uneven ground, falling trees and branches, bodies of water, bears and other wildlife, wildfire, smoke, and sudden changes in weather.',
     ],
   },
 ];
@@ -168,9 +189,7 @@ const policies = [
                 Legal Fine Print
               </summary>
               <div class="font-sans text-xs text-charcoal/60 leading-relaxed space-y-4 pt-4 pb-6 pl-6">
-                <p>We reserve the right to refuse service to anyone.</p>
-
-                <p><strong>Per the state of California:</strong> A Recreational Vehicle may be removed from the premises without judicial hearing if the occupant has been in the park for 30 days or less for any of the following reasons: (1) failed to pay his/her occupancy in the park; (2) failed to comply with the park's rules and regulations, pursuant to CA Civil Code Sections 799.22 et seq.; (3) failure to vacate on a specified date, pursuant to CA Civil Code Section 186.</p>
+                <p><strong>Per the state of California:</strong> A Recreational Vehicle may be removed from the premises without judicial hearing if the occupant has been in the park for 30 days or less for any of the following reasons: (1) failed to pay his/her occupancy in the park; (2) failed to comply with the park's rules and regulations, pursuant to CA Civil Code Sections 799.22 et seq.; (3) failure to vacate on a specified date, pursuant to CA Civil Code Section 1866.</p>
 
                 <p class="font-bold uppercase text-charcoal/70">Release of Liability, Waiver of Claims, Warning, Assumption of Risk, Indemnity, and Consent to Medical Treatment/Transport Agreement</p>
 
@@ -196,7 +215,7 @@ const policies = [
 
                 <p class="font-bold text-charcoal/70">C. Assumption of Risk, Photo Release, Waiver, Release, Agreement Not to Sue, and Indemnification</p>
 
-                <p>In consideration for Big Days Outside allowing you to be at the property and/or participate in the Activities, and with knowledge of the risks and dangers involved, you, on your own behalf and on behalf of all Releasors, AGREE to: (1) ASSUME ANY AND ALL RISK OF PROPERTY DAMAGE, INJURY, AND/OR DEATH to you while engaged in, or as a result of participating in, the Activities; (2) WAIVE, RELEASE, and NOT SUE, MAKE ANY CLAIM, OR FILE ANY ACTIONS against Big Days Outside, and any of their owners, operators, affiliates, members, managers, employees, contractors, volunteers, staff, agents, and representatives and other personnel, carriers, and insurers (collectively, the "Released Parties") that are based on, arise or result from, in whole or in part, participation in the Activities, presence at Big Days Outside's property, and, without limitation, claims arising out of or resulting from ALLEGED OR ACTUAL NEGLIGENCE, BREACH OF ANY STATUTORY DUTY, where legally permissible, BREACH OF CONTRACT, OR BREACH OF WARRANTY by any of the Released Parties; (3) HOLD HARMLESS, DEFEND, AND INDEMNIFY THE RELEASED PARTIES from and against any and all claims, demands, actions, causes of action, losses, or liabilities whatsoever arising from or related to any Activity, and any loss, damage, or injury, including death, that may be sustained by you, or caused to others or their property by you, or brought by you.</p>
+                <p>In consideration for Big Days Outside allowing you to be at the property and/or participate in the Activities, and with knowledge of the risks and dangers involved, you, on your own behalf and on behalf of all Releasors, AGREE to: (1) ASSUME ANY AND ALL RISK OF PROPERTY DAMAGE, INJURY, AND/OR DEATH to you while engaged in, or as a result of participating in, the Activities; (2) WAIVE, RELEASE, and NOT SUE, MAKE ANY CLAIM, OR FILE ANY ACTIONS against Big Days Outside, and any of their owners, operators, affiliates, members, managers, employees, contractors, volunteers, staff, agents, and representatives and other personnel, carriers, and insurers (collectively, the "Released Parties") that are based on, arise or result from, in whole or in part, participation in the Activities, presence at Big Days Outside's property, and, without limitation, claims arising out of or resulting from ALLEGED OR ACTUAL NEGLIGENCE, BREACH OF CONTRACT, OR BREACH OF WARRANTY by any of the Released Parties; (3) HOLD HARMLESS, DEFEND, AND INDEMNIFY THE RELEASED PARTIES from and against any and all claims, demands, actions, causes of action, losses, or liabilities whatsoever arising from or related to any Activity, and any loss, damage, or injury, including death, that may be sustained by you, or caused to others or their property by you, or brought by you.</p>
 
                 <p>You grant and convey unto Big Days Outside, the irrevocable and unrestricted right to use and publish video/photographs of you, obtained during my use of any property owned by Big Days Outside, for editorial, trade, advertising, and any other commercial or other purpose and in any manner and medium; and to alter and composite the same without restriction and without your inspection or approval. You hereby release Big Days Outside from all claims and liability relating to said video/photographs.</p>
 
@@ -206,13 +225,13 @@ const policies = [
 
                 <p class="font-bold text-charcoal/70">D. Standard Terms and Conditions</p>
 
-                <p>This Agreement contains the entire agreement concerning the subject matter of this Agreement and supersedes any prior written and/or oral agreements. The provisions of this Agreement may cannot be waived, altered, amended, modified, revoked, or terminated, in whole or in part, without a subsequent written agreement specifically referring to this Agreement and signed by all parties. This Agreement shall stay in full force and effect until revoked, and this Agreement will inure to the benefit of and be binding on your heirs, personal representatives, assigns, and other successors in interest.</p>
+                <p>This Agreement contains the entire agreement concerning the subject matter of this Agreement and supersedes any prior written and/or oral agreements. The provisions of this Agreement cannot be waived, altered, amended, modified, revoked, or terminated, in whole or in part, without a subsequent written agreement specifically referring to this Agreement and signed by all parties. This Agreement shall stay in full force and effect until revoked, and this Agreement will inure to the benefit of and be binding on your heirs, personal representatives, assigns, and other successors in interest.</p>
 
-                <p>This Agreement shall be construed, interpreted, and enforced in accordance with, and governed by, the laws of the State of California, except that this Agreement will not be construed in favor of or against either party, but in a manner that is fair to all parties, and without regard to conflicts of law principles. You further agree that any mediation, arbitration, lawsuit, or other proceeding filed to enforce this Agreement, or arising out of the subject matter of this Agreement, shall be instituted and maintained only in the State of California, County of Plumas. If any such action is removed to federal court for any reason, jurisdiction and venue shall be in the United States District Court for the Eastern District of California in Sacramento, California. YOU VOLUNTARILY AND IRREVOCABLY WAIVE ANY OBJECTION TO SUCH LAW AND JURISDICTION. TO THE FULLEST EXTENT PERMITTED BY LAW, YOU HEREBY VOLUNTARILY AND IRREVOCABLY WAIVE ALL RIGHT TO A TRIAL BY JURY IN CONNECTION WITH ANY AND ALL CLAIMS ARISING FROM OR RELATED TO ANY ACTIVITY, INCLUDING FOR INJURY TO PERSON OR PROPERTY AND/OR DEATH.</p>
+                <p>This Agreement shall be construed, interpreted, and enforced in accordance with, and governed by, the laws of the State of California, except that this Agreement will not be construed in favor of or against either party, but in a manner that is fair to all parties, and without regard to conflicts of law principles. You further agree that any mediation, arbitration, lawsuit, or other proceeding filed to enforce this Agreement, or arising out of the subject matter of this Agreement, shall be instituted and maintained only in the State of California, County of Plumas. If any such action is removed to federal court for any reason, jurisdiction and venue shall be in the United States District Court for the Eastern District of California in Sacramento, California. YOU VOLUNTARILY AND IRREVOCABLY WAIVE ANY OBJECTION TO SUCH LAW AND JURISDICTION.</p>
 
                 <p>If any term of this Agreement is to any extent illegal, otherwise invalid, or incapable of being enforced, such term shall be excluded to the extent of such invalidity or unenforceability. All other terms shall remain in full force and effect, and, to the extent permitted and possible, the invalid or unenforceable term shall be deemed replaced by a term that is valid and enforceable and that comes closest to expressing the intention of such invalid or unenforceable term.</p>
 
-                <p>By making a reservation, YOU, UNDER PENALTY OF FRAUD, REPRESENT that you are at least 18 years of age, or that you are under 18 years of age and expressly authorize your parent and/or guardian to enter into this Agreement on your behalf, and that you are mentally sound and have capacity to enter in this Agreement, and that you enter into this Agreement of your own free will and accord, voluntarily, without coercion, duress, or undue influence from any source.</p>
+                <p>By making a reservation, YOU REPRESENT that you are at least 18 years of age, or that you are under 18 years of age and expressly authorize your parent and/or guardian to enter into this Agreement on your behalf, and that you are mentally sound and have capacity to enter in this Agreement, and that you enter into this Agreement of your own free will and accord, voluntarily, without coercion, duress, or undue influence from any source.</p>
 
                 <p>YOU ACKNOWLEDGE that you have had an opportunity to review this Agreement with independent legal counsel and have exercised that right to the extent deemed necessary. YOU FURTHER ACKNOWLEDGE that you enter into this Agreement of your own free will and accord, voluntarily, without coercion, duress, or undue influence from any source. Therefore, YOU AGREE to be bound by the terms of this Agreement. This Agreement shall be binding to the fullest extent permitted by law and shall be binding upon your assignees, subrogors, distributors, heirs, next of kin, executors, and personal representatives.</p>
 
