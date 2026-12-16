@@ -1,0 +1,68 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+// Published December 16, 2026. The text and the reasons for it are in the BuyerVoice repo, "Terms and Privacy Pages Research".
+const effective = 'December 16, 2026';
+const h2 = 'font-heading text-2xl font-bold uppercase tracking-wide text-charcoal mt-10 mb-3';
+const p = 'font-sans text-base text-charcoal/80 leading-relaxed mb-4';
+const ul = 'list-disc pl-6 space-y-2 font-sans text-base text-charcoal/80 leading-relaxed mb-4';
+const a = 'text-cobalt underline hover:text-blue-600';
+---
+
+<Layout
+  title="Privacy Policy | Beckwourth Peak High Camp"
+  description="How Beckwourth Peak High Camp collects and uses information."
+>
+  <Nav />
+
+  <!-- HERO -->
+  <section class="relative h-[40vh] min-h-[300px] flex items-end overflow-hidden">
+    <div
+      class="absolute inset-0 bg-cover bg-center"
+      style="background-image: url('/images/hero/beckwourth-peak-high-camp-panorama.jpg')"
+    ></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent"></div>
+    <div class="relative z-10 max-w-8xl mx-auto px-6 pb-10 w-full">
+      <p class="text-gold font-heading text-sm font-bold uppercase tracking-widest mb-2">Beckwourth Peak High Camp</p>
+      <h1 class="font-heading text-5xl md:text-7xl font-bold uppercase tracking-wide text-white">Privacy Policy</h1>
+    </div>
+  </section>
+
+  <!-- CONTENT -->
+  <section class="py-16 bg-cream">
+    <div class="max-w-3xl mx-auto px-6">
+      <p class="font-sans text-sm text-charcoal/70 mb-6">Effective {effective}</p>
+      <p class={p}>Big Days Outside LLC ("we") runs Beckwourth Peak High Camp. This policy covers beckwourthpeakhighcamp.com and the information we receive from our guests.</p>
+      <h2 class={h2}>Information we collect</h2>
+      <ul class={ul}>
+        <li>Your name, contact information, and reservation details, whether you book with us or through a site such as Airbnb or Hipcamp</li>
+        <li>What you send us when you write or call</li>
+        <li>Your IP address, your browser and device type, the pages you view, and the ad that brought you here</li>
+      </ul>
+      <p class={p}>Our online booking page is run by an outside booking company, and it has its own privacy notice.</p>
+      <h2 class={h2}>How we use it</h2>
+      <p class={p}>We use this information to manage reservations, answer you, send news and offers about High Camp, improve this website, and show and measure our ads.</p>
+      <h2 class={h2}>Who receives it</h2>
+      <p class={p}>We share information with companies that provide services to us, such as booking, payment, email, website, analytics, and advertising companies. We may also share information when the law requires it, to protect someone's safety, or with a buyer if our business is sold.</p>
+      <h2 class={h2}>Cookies, analytics, and ads</h2>
+      <p class={p}>This website uses cookies and similar tools from Google (including Google Analytics and YouTube) and Meta to count visits, play videos, and show and measure our ads. These companies may collect information about what you do on this website and on other websites over time, and they may use it to show you ads based on your interests.</p>
+      <ul class={ul}>
+        <li>Read <a href="https://policies.google.com/technologies/partner-sites" class={a}>how Google uses information from sites that use its services</a>.</li>
+        <li>You can <a href="https://optout.aboutads.info" class={a}>opt out of interest-based ads from participating companies</a>.</li>
+      </ul>
+      <p class={p}>This website does not respond to Do Not Track signals.</p>
+      <h2 class={h2}>Your choices</h2>
+      <p class={p}>You can ask us to stop sending you news and offers at any time by writing to <a href="mailto:contact@beckwourthpeakhighcamp.com" class={a}>contact@beckwourthpeakhighcamp.com</a>. You can write to the same address to ask about your information.</p>
+      <h2 class={h2}>Children</h2>
+      <p class={p}>This website is not directed to children under 13.</p>
+      <h2 class={h2}>Changes</h2>
+      <p class={p}>When we change this policy, we will post the new version here with a new effective date.</p>
+      <h2 class={h2}>Contact</h2>
+      <p class={p}>Big Days Outside LLC, <a href="mailto:contact@beckwourthpeakhighcamp.com" class={a}>contact@beckwourthpeakhighcamp.com</a>, <a href="tel:5303220322" class={a}>530-322-0322</a></p>
+    </div>
+  </section>
+
+  <Footer />
+</Layout>
