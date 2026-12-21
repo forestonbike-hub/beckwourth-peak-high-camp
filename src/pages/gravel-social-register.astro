@@ -1,0 +1,464 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { createHash } from 'node:crypto';
+import { EVENT, QUESTIONS, CHECKLIST, OTHER_FOOD } from '../lib/gravel-social/event.js';
+import { WAIVER, WAIVER_TEXT, WAIVER_AGREE } from '../lib/gravel-social/waiver.js';
+
+// The rider's form. Questions and checklist: src/lib/gravel-social/event.js. Server: server/gravel-social/.
+const waiverHash = createHash('sha256').update(WAIVER_TEXT).digest('hex');
+const plans = QUESTIONS.filter((q) => !q.meal);
+const meals = QUESTIONS.filter((q) => q.meal);
+const steps = ['You', 'Ride and meals', 'Waiver', 'Payment'];
+
+const label = 'block font-sans font-bold text-charcoal mb-1.5';
+const input = 'w-full bg-white border border-charcoal/50 px-4 py-3 text-base text-charcoal focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:border-cobalt aria-[invalid=true]:border-red-700';
+const error = 'mt-1.5 text-sm font-bold text-red-700 empty:hidden';
+const legend = 'font-heading text-xl font-bold uppercase tracking-wide text-charcoal mb-1';
+const card = 'flex items-start gap-3 bg-white border border-charcoal/25 px-4 py-3.5 cursor-pointer hover:border-cobalt has-[:checked]:border-cobalt has-[:checked]:bg-cobalt/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-cobalt';
+const radio = 'mt-1 h-5 w-5 flex-none accent-cobalt';
+const primary = 'bg-cobalt text-white hover:bg-blue-700 font-heading font-bold uppercase tracking-widest px-8 py-4 transition-colors disabled:opacity-60 disabled:cursor-wait focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt';
+const plain = 'text-charcoal underline underline-offset-4 hover:text-cobalt font-sans font-bold px-2 py-4';
+const heading = 'font-heading text-3xl md:text-4xl font-bold uppercase tracking-wide text-charcoal mb-2 focus:outline-none';
+const contact = [
+  { id: 'firstName', label: 'First name', autocomplete: 'given-name' },
+  { id: 'lastName', label: 'Last name', autocomplete: 'family-name' },
+  { id: 'email', label: 'Email', type: 'email', autocomplete: 'email' },
+  { id: 'phone', label: 'Phone number', type: 'tel', autocomplete: 'tel' },
+];
+const emergency = [
+  { id: 'emergencyName', label: 'Name', autocomplete: 'off' },
+  { id: 'emergencyPhone', label: 'Phone number', type: 'tel', autocomplete: 'off' },
+];
+---
+
+<Layout
+  title="Register | High Camp Gravel Social | June 11–13, 2027"
+  description="Register for the High Camp Gravel Social, June 11–13, 2027, at Beckwourth Peak High Camp."
+  ogImage="/images/events/gravel-social-riders-lost-sierra-forest-road.jpg"
+>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex" />
+    <!-- Moves a private link's code out of the address before any analytics tag can read it. -->
+    <script is:inline>
+      (function () {
+        var m = location.search.match(/[?&]invite=([0-9a-f]{40})\b/);
+        if (!m) return;
+        // A new private link starts a clean form, so answers from another registration in this tab are not reused.
+        try { if (sessionStorage.getItem('gs-invite') !== m[1]) sessionStorage.removeItem('gs-answers'); sessionStorage.setItem('gs-invite', m[1]); } catch (e) { window.gsInvite = m[1]; }
+        history.replaceState(null, '', location.pathname);
+      })();
+    </script>
+  </Fragment>
+  <Nav />
+
+  <section class="relative bg-dark-nav overflow-hidden">
+    <div class="absolute inset-0 bg-cover bg-center opacity-45" style="background-image: url('/images/events/gravel-social-riders-lost-sierra-forest-road.jpg')"></div>
+    <div class="relative max-w-3xl mx-auto px-6 py-10 md:py-14">
+      <h1 class="font-heading text-4xl md:text-6xl font-bold uppercase tracking-wide text-white leading-none mb-3">High Camp Gravel Social</h1>
+      <p class="font-sans text-white text-lg">June 11–13, 2027 &bull; Lost Sierra, CA</p>
+      <p id="gs-facts" class="mt-4 font-sans font-bold text-white text-lg min-h-[1.75rem]" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="py-10 md:py-14 bg-cream">
+    <div class="max-w-3xl mx-auto px-6">
+      <noscript><p class="font-sans text-lg">This form needs JavaScript. You can also text us at {EVENT.phone}.</p></noscript>
+      <p id="gs-loading" class="font-sans text-lg text-charcoal/80">Checking for open spots...</p>
+
+      <div id="gs-closed" hidden>
+        <h2 id="gs-closed-title" class={heading} tabindex="-1"></h2>
+        <p id="gs-closed-text" class="font-sans text-lg text-charcoal/80 mb-8"></p>
+        <a href={EVENT.page} class={`inline-block ${primary}`}>See the event page</a>
+      </div>
+
+      <form id="gs-form" data-waiver={waiverHash} hidden novalidate>
+        <ol class="flex gap-2 mb-10" aria-label="Steps">
+          {steps.map((s, i) => (
+            <li data-dot={i} class="flex-1 border-t-4 border-charcoal/20 pt-2 font-sans text-sm text-charcoal/70 data-[on=true]:border-cobalt data-[on=true]:text-charcoal data-[on=true]:font-bold">
+              <span class="sm:hidden" aria-hidden="true">{i + 1}</span><span class="sr-only sm:not-sr-only">{s}</span>
+            </li>
+          ))}
+        </ol>
+        <p id="gs-invite-note" class="font-sans text-lg bg-white border-l-4 border-gold px-5 py-4 mb-8" hidden></p>
+        <div id="gs-problem" role="alert" tabindex="-1" class="font-sans font-bold text-red-800 bg-red-50 border-l-4 border-red-700 px-5 py-4 mb-8 focus:outline-none" hidden></div>
+
+        <!-- 1. YOU -->
+        <div data-step="0" hidden>
+          <h2 class={heading} tabindex="-1">About you</h2>
+          <p class="font-sans text-charcoal/80 mb-8">Each rider registers separately, with their own email address.</p>
+          <div class="grid sm:grid-cols-2 gap-x-6 gap-y-5">
+            {contact.map((f) => (
+              <div>
+                <label for={f.id} class={label}>{f.label}</label>
+                <input id={f.id} name={f.id} type={f.type || 'text'} autocomplete={f.autocomplete} class={input} aria-describedby={`${f.id}-error`} />
+                <p id={`${f.id}-error`} data-error={f.id} class={error}></p>
+              </div>
+            ))}
+          </div>
+          <div class="mt-6">
+            <label class={card}><input type="checkbox" name="age21" class={radio} aria-describedby="age21-error" /><span class="font-sans">I am at least 21 years old.</span></label>
+            <p id="age21-error" data-error="age21" class={error}></p>
+          </div>
+          <fieldset class="mt-10">
+            <legend class={legend}>Emergency contact</legend>
+            <div class="grid sm:grid-cols-2 gap-x-6 gap-y-5 mt-3">
+              {emergency.map((f) => (
+                <div>
+                  <label for={f.id} class={label}>{f.label}</label>
+                  <input id={f.id} name={f.id} type={f.type || 'text'} autocomplete={f.autocomplete} class={input} aria-describedby={`${f.id}-error`} />
+                  <p id={`${f.id}-error`} data-error={f.id} class={error}></p>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+          <div class="mt-10"><button type="button" data-next class={primary}>Continue</button></div>
+        </div>
+
+        <!-- 2. RIDE AND MEALS -->
+        <div data-step="1" hidden>
+          <h2 class={`${heading} !mb-8`} tabindex="-1">Your ride and meals</h2>
+          {[...plans, ...meals].map((q) => (
+            <fieldset class="mb-10" aria-describedby={`${q.id}-error`}>
+              <legend class={legend}>{q.label}</legend>
+              {q.hint && <p class="font-sans text-charcoal/80">{q.hint}</p>}
+              <div class="grid gap-2.5 mt-3">
+                {q.options.map((o) => (
+                  <label class={card}>
+                    <input type="radio" name={q.id} value={o.value} class={radio} />
+                    <span class="font-sans">
+                      <span class="block font-bold">{o.label}</span>
+                      {o.note && <span class="block text-charcoal/80 text-[15px]">{o.note}</span>}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {q.options.filter((o) => o.detail).map((o) => (
+                <div data-detail={`${q.id}:${o.value}`} class="mt-3" hidden>
+                  <label for={`${q.id}Detail`} class={label}>{o.detail}</label>
+                  <input id={`${q.id}Detail`} name={`${q.id}Detail`} type="text" class={input} aria-describedby={`${q.id}Detail-error`} />
+                  <p id={`${q.id}Detail-error`} data-error={`${q.id}Detail`} class={error}></p>
+                </div>
+              ))}
+              <p id={`${q.id}-error`} data-error={q.id} class={error}></p>
+            </fieldset>
+          ))}
+          <p class="font-sans text-charcoal/80 mb-10">{OTHER_FOOD}</p>
+          <div class="mb-10">
+            <label for="comments" class={label}>Is there anything else you'd like to share with us? <span class="font-normal">(Optional)</span></label>
+            <textarea id="comments" name="comments" rows="3" maxlength="2000" class={input}></textarea>
+          </div>
+          <fieldset>
+            <legend class={legend}>Please confirm</legend>
+            <div class="grid gap-2.5 mt-3">
+              {CHECKLIST.map((c) => (
+                <div>
+                  <label class={card}><input type="checkbox" name={`check-${c.id}`} class={radio} aria-describedby={`check-${c.id}-error`} /><span class="font-sans">{c.text}</span></label>
+                  <p id={`check-${c.id}-error`} data-error={`check-${c.id}`} class={error}></p>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+          <div class="mt-10 flex items-center gap-4"><button type="button" data-next class={primary}>Continue</button><button type="button" data-back class={plain}>Back</button></div>
+        </div>
+
+        <!-- 3. WAIVER. Shown in full and at full size on purpose: a release that is hidden or tiny may not hold up. -->
+        <div data-step="2" hidden>
+          <h2 class={heading} tabindex="-1">Read and sign the waiver</h2>
+          <div class="bg-white border border-charcoal/25 px-5 py-6 md:px-8 md:py-8 my-6 font-sans text-base leading-relaxed text-charcoal [overflow-wrap:anywhere]">
+            {WAIVER.map((para, i) => (
+              i === 0 || /^[A-D]\. /.test(para)
+                ? <h3 class:list={['font-bold', i === 0 ? 'text-xl mb-4' : 'text-lg mt-8 mb-3']}>{para}</h3>
+                : <p class:list={['mb-4', { 'font-bold': i < 3 }]}>{para}</p>
+            ))}
+          </div>
+          <label class={card}><input type="checkbox" name="waiverAgree" class={radio} aria-describedby="waiverAgree-error" /><span class="font-sans font-bold">{WAIVER_AGREE}</span></label>
+          <p id="waiverAgree-error" data-error="waiverAgree" class={error}></p>
+          <div class="mt-6">
+            <label for="signature" class={label}>Signature: type your full name</label>
+            <input id="signature" name="signature" type="text" autocomplete="off" class={input} aria-describedby="signature-error" />
+            <p id="signature-error" data-error="signature" class={error}></p>
+          </div>
+          <!-- DRAFT agreement line: Forest approves it before registration opens. -->
+          <p class="font-sans text-charcoal/80 mt-8">By clicking <span data-submit-name>Continue to payment</span>, you agree to the waiver and to the cancellation policy you confirmed in the last step. Here is our <a href="/privacy" target="_blank" class="text-cobalt underline">privacy policy</a>.</p>
+          <div class="mt-6 flex items-center gap-4"><button type="submit" id="gs-submit" class={primary}>Continue to payment</button><button type="button" data-back class={plain}>Back</button></div>
+        </div>
+
+        <!-- 4. PAYMENT -->
+        <div data-step="3" hidden>
+          <h2 class={heading} tabindex="-1">Pay for your spot</h2>
+          <p id="gs-hold" class="font-sans text-charcoal/80 mb-6"></p>
+          <div id="gs-checkout" class="bg-white border border-charcoal/25 min-h-[420px]"></div>
+          <button type="button" data-back class={`${plain} mt-4 !px-0`}>Go back and change my answers</button>
+        </div>
+      </form>
+
+      <div id="gs-done" hidden>
+        <h2 id="gs-done-title" class="font-heading text-5xl md:text-6xl font-bold uppercase tracking-wide text-charcoal mb-4 focus:outline-none" tabindex="-1">You're in!</h2>
+        <p id="gs-done-text" class="font-sans text-lg text-charcoal/80 mb-8"></p>
+        <a href={EVENT.page} class={`inline-block ${primary}`}>See the routes and itinerary</a>
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+</Layout>
+
+<script>
+  import { check } from '../../server/gravel-social/validate.js';
+  import { EVENT, QUESTIONS, CHECKLIST, money } from '../lib/gravel-social/event.js';
+
+  const STRIPE_JS = 'https://js.stripe.com/endive/stripe.js';
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const form = $('gs-form') as HTMLFormElement;
+  const panels = [...form.querySelectorAll<HTMLElement>('[data-step]')];
+  const store = {
+    get: (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } },
+    set: (k: string, v: string) => { try { sessionStorage.setItem(k, v); } catch { /* private browsing */ } },
+    drop: (k: string) => { try { sessionStorage.removeItem(k); } catch { /* private browsing */ } },
+  };
+  let step = 0;
+  let invite: string | null = store.get('gs-invite') || (window as any).gsInvite || null;
+  let held: { id: string; expiresAt: string; total: number } | null = null;
+  let checkout: any = null;
+  let timer = 0;
+
+  const field = (name: string) => form.elements.namedItem(name) as any;
+  const val = (name: string) => field(name)?.value ?? '';
+
+  function read() {
+    const answers: Record<string, string> = {};
+    for (const q of QUESTIONS) {
+      answers[q.id] = val(q.id);
+      if (q.options.some((o: any) => o.detail)) answers[`${q.id}Detail`] = val(`${q.id}Detail`);
+    }
+    return {
+      firstName: val('firstName'), lastName: val('lastName'), email: val('email'), phone: val('phone'),
+      emergencyName: val('emergencyName'), emergencyPhone: val('emergencyPhone'), age21: field('age21').checked,
+      answers, comments: val('comments'),
+      checklist: Object.fromEntries(CHECKLIST.map((c) => [c.id, field(`check-${c.id}`).checked])),
+      waiverAgree: field('waiverAgree').checked, signature: val('signature'),
+    };
+  }
+
+  // Remembers answers in this tab, so a reload does not lose them. The signature is never saved.
+  function save() {
+    const out: Record<string, unknown> = {};
+    for (const el of Array.from(form.elements) as HTMLInputElement[]) {
+      if (!el.name || el.name === 'signature' || el.name === 'waiverAgree') continue;
+      if (el.type === 'radio') { if (el.checked) out[el.name] = el.value; } else out[el.name] = el.type === 'checkbox' ? el.checked : el.value;
+    }
+    store.set('gs-answers', JSON.stringify(out));
+  }
+  function restore() {
+    let saved: Record<string, any> = {};
+    try { saved = JSON.parse(store.get('gs-answers') || '{}'); } catch { /* start empty */ }
+    for (const [k, v] of Object.entries(saved)) {
+      const el = field(k);
+      if (!el) continue;
+      if (typeof v === 'boolean') el.checked = v; else el.value = v;
+    }
+    showDetails();
+  }
+  function showDetails() {
+    form.querySelectorAll<HTMLElement>('[data-detail]').forEach((el) => {
+      const [name, value] = el.dataset.detail!.split(':');
+      el.hidden = val(name) !== value;
+    });
+  }
+
+  function problem(text = '') {
+    $('gs-problem').textContent = text;
+    $('gs-problem').hidden = !text;
+    if (text) $('gs-problem').focus();
+  }
+  function go(n: number, focus = true) {
+    step = n;
+    panels.forEach((p, i) => { p.hidden = i !== n; });
+    form.querySelectorAll<HTMLElement>('[data-dot]').forEach((d, i) => {
+      d.dataset.on = String(i <= n);
+      if (i === n) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
+    });
+    problem();
+    if (!focus) return;
+    form.scrollIntoView({ block: 'start' });
+    window.scrollBy(0, -90);   // clears the sticky menu
+    panels[n].querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+  }
+
+  // Shows messages next to their questions. Returns the first field on `panel` that needs a fix.
+  function mark(errors: Record<string, string>, panel: HTMLElement) {
+    let first: HTMLElement | null = null;
+    panel.querySelectorAll<HTMLElement>('[data-error]').forEach((el) => {
+      const name = el.dataset.error!;
+      const text = errors[name] || '';
+      el.textContent = text;
+      const c = field(name);
+      const target = (c instanceof RadioNodeList ? c[0] : c) as HTMLElement;
+      if (text) target?.setAttribute('aria-invalid', 'true'); else target?.removeAttribute('aria-invalid');
+      if (text && !first) first = target;
+    });
+    return first as HTMLElement | null;
+  }
+  function stepIsGood(n: number) {
+    const first = mark(check(read()).errors || {}, panels[n]);
+    if (!first) return true;
+    first.focus({ preventScroll: true });
+    first.scrollIntoView({ block: 'center' });
+    return false;
+  }
+
+  async function api(path: string, body?: unknown) {
+    const r = await fetch(`/api/gravel-social/${path}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+    const data = await r.json();
+    if (!r.ok) throw Object.assign(new Error(data.error), { data, known: true });
+    return data;
+  }
+  const sorry = (e: any) => (e?.known ? e.message : `We could not reach our server. Check your connection and try again, or text us at ${EVENT.phone}.`);
+
+  function loadStripe(key: string) {
+    return new Promise<any>((resolve, reject) => {
+      const ready = () => resolve((window as any).Stripe(key));
+      if ((window as any).Stripe) { ready(); return; }
+      const s = document.createElement('script');
+      s.src = STRIPE_JS;
+      s.onload = ready;
+      s.onerror = () => { s.remove(); reject(Object.assign(new Error(`The payment form did not load. Turn off any ad blocker for this page and try again, or text us at ${EVENT.phone}.`), { known: true })); };
+      document.head.append(s);
+    });
+  }
+  function closeCheckout() {
+    clearTimeout(timer);
+    checkout?.destroy();
+    checkout = null;
+  }
+
+  async function submit() {
+    const button = $('gs-submit') as HTMLButtonElement;
+    const name = button.textContent!;
+    button.disabled = true;
+    button.textContent = 'One moment...';
+    problem();
+    try {
+      const out = await api('register', { ...read(), waiverHash: form.dataset.waiver, invite: invite || undefined, replaces: held?.id });
+      if (invite) { finished(out.firstName); return; }
+      held = out;
+      store.set('gs-held', out.id);
+      const stripe = await loadStripe(out.publishableKey);
+      closeCheckout();
+      checkout = await stripe.createEmbeddedCheckoutPage({ clientSecret: out.clientSecret, onComplete: paid });
+      go(3);
+      checkout.mount('#gs-checkout');
+      const until = new Date(out.expiresAt);
+      $('gs-hold').textContent = `We're holding your spot until ${until.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}. Stripe handles your payment. We never see your card or bank details.`;
+      timer = window.setTimeout(() => { closeCheckout(); go(2); problem('Your hold on the spot ended because the payment was not finished. Click Continue to payment to try again.'); }, until.getTime() - Date.now());
+    } catch (e: any) {
+      const fields = e?.data?.fields;
+      if (fields) {
+        const n = panels.findIndex((p) => [...p.querySelectorAll<HTMLElement>('[data-error]')].some((x) => fields[x.dataset.error!]));
+        if (n >= 0) { go(n); mark(fields, panels[n])?.focus(); return; }
+      }
+      if (e?.data?.code === 'full' || e?.data?.code === 'closed') { start(); return; }
+      problem(sorry(e));
+    } finally {
+      button.disabled = false;
+      button.textContent = name;
+    }
+  }
+
+  async function paid() {
+    clearTimeout(timer);
+    const id = held!.id;
+    let r = { status: 'held', firstName: val('firstName') };
+    for (let i = 0; i < 5 && r.status === 'held'; i += 1) {
+      if (i) await new Promise((ok) => setTimeout(ok, 1500 * i));
+      try { r = await api('confirm', { id }); } catch { /* Stripe also tells our server directly */ }
+    }
+    if (r.status === 'confirmed') {
+      ((window as any).dataLayer ||= []).push({ event: 'gravel_social_registered', value: held!.total / 100, currency: 'USD' });
+    }
+    closeCheckout();
+    finished(r.firstName, r.status !== 'confirmed');
+  }
+  function finished(firstName: string, pending = false) {
+    form.hidden = true;
+    $('gs-facts').textContent = '';
+    ['gs-answers', 'gs-invite', 'gs-held'].forEach(store.drop);
+    $('gs-done-title').textContent = pending ? 'Thank you!' : "You're in!";
+    $('gs-done-text').textContent = pending
+      ? `Thanks, ${firstName}. We are waiting for your bank to confirm the payment. We'll email ${val('email')} when it does.`
+      : `See you June 11, ${firstName}. We're sending the details to ${val('email')}. If the email is not there in a few minutes, check your spam folder or text us at ${EVENT.phone}.`;
+    $('gs-done').hidden = false;
+    window.scrollTo(0, 0);
+    $('gs-done-title').focus({ preventScroll: true });
+  }
+
+  function closed(title: string, text: string) {
+    form.hidden = true;
+    $('gs-loading').hidden = true;
+    $('gs-closed-title').textContent = title;
+    $('gs-closed-text').textContent = text;
+    $('gs-closed').hidden = false;
+  }
+  async function start() {
+    let inviteEmail = '';
+    try {
+      if (invite) {
+        // Gives back a spot this tab was holding for an unfinished payment. A finished payment is not affected.
+        const mine = store.get('gs-held');
+        if (mine) { store.drop('gs-held'); api('start-over', { id: mine }).catch(() => {}); }
+        try {
+          const i = await api(`invite?token=${invite}`);
+          $('gs-invite-note').textContent = i.kind === 'transfer' ? `${i.from} is transferring their spot to you. There is nothing to pay.` : 'We saved this spot for you. There is nothing to pay.';
+          $('gs-invite-note').hidden = false;
+          $('gs-submit').textContent = 'Finish registering';
+          form.querySelector('[data-submit-name]')!.textContent = 'Finish registering';
+          (form.querySelector('[data-dot="3"]') as HTMLElement).hidden = true;
+          inviteEmail = i.email;
+        } catch (e: any) {
+          if (!e.known) throw e;
+          store.drop('gs-invite');
+          closed('This link no longer works', e.message);
+          return;
+        }
+      } else {
+        const mine = held?.id || store.get('gs-held');
+        if (mine) {
+          const r = await api('start-over', { id: mine });
+          store.drop('gs-held');
+          held = null;
+          if (r.status === 'confirmed') { restore(); $('gs-loading').hidden = true; finished(r.firstName); return; }
+        }
+        const s = await api('status');
+        if (!s.open) { closed('Registration is not open', `Questions? Text us at ${EVENT.phone}.`); return; }
+        $('gs-facts').textContent = `${money(s.total)} per rider. ${s.left} of ${s.capacity} spots left.`;
+        if (!s.left) {
+          closed('Every spot is taken', s.held ? `${s.held === 1 ? 'One rider is' : `${s.held} riders are`} at the payment step right now. If a payment is not finished, the spot opens again within about 30 minutes. Questions? Text us at ${EVENT.phone}.` : `Text us at ${EVENT.phone} to ask about openings.`);
+          return;
+        }
+      }
+      $('gs-loading').hidden = true;
+      $('gs-closed').hidden = true;
+      form.hidden = false;
+      restore();
+      if (inviteEmail && !val('email')) field('email').value = inviteEmail;
+      go(0, false);
+    } catch {
+      closed('Registration is not open', `Questions? Text us at ${EVENT.phone}.`);
+    }
+  }
+
+  form.addEventListener('input', (e) => { const n = (e.target as HTMLInputElement).name; const el = form.querySelector(`[data-error="${n}"]`); if (el) el.textContent = ''; save(); });
+  form.addEventListener('change', () => { showDetails(); save(); });
+  form.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-next]') && stepIsGood(step)) go(step + 1);
+    if (t.closest('[data-back]')) { if (step === 3) closeCheckout(); go(step === 3 ? 0 : step - 1); }
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (step < 2) { if (stepIsGood(step)) go(step + 1); } else if (step === 2 && stepIsGood(2)) submit();
+  });
+  start();
+</script>

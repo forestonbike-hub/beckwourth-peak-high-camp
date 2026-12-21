@@ -1,0 +1,96 @@
+// Every fact and question for the June 2027 Gravel Social. The registration page, the server, the
+// emails, and the dashboard all read this file, so a wording change happens in one place.
+// Price, spot limit, and open or closed live in the database, and the dashboard changes them.
+export const EVENT = {
+  slug: 'gravel-social-june-2027',
+  name: 'High Camp Gravel Social',
+  dates: 'June 11 to 13, 2027',
+  page: '/gravel-social-june-2027/',
+  registerPage: '/gravel-social-register/',
+  phone: '530-322-0322',
+  email: 'contact@beckwourthpeakhighcamp.com',
+};
+
+export const BAG_DROP = 'between 8 and 9 AM on Friday, June 11, at the Lift Co-Working parking lot in Truckee';
+
+const MEAT = 'meat';
+const VEG = 'vegetarian';
+const NONE = 'none';
+
+// One entry per question. `count` marks the questions the dashboard totals.
+export const QUESTIONS = [
+  {
+    id: 'start', count: true, short: 'Start and finish',
+    label: 'Where do you plan to start and end the ride?',
+    options: [
+      { value: 'truckee', label: 'Truckee', note: 'Longer rides on the first and last day' },
+      { value: 'stampede', label: 'Stampede Reservoir', note: 'Shorter rides on the first and last day' },
+    ],
+  },
+  {
+    id: 'saturday', count: true, short: 'Saturday ride',
+    label: 'On Saturday, how high do you plan to climb up the Sierra Buttes?',
+    options: [
+      { value: 'gold-lake', label: 'Gold Lake', note: '50 miles, 4,500 feet of climbing' },
+      { value: 'mills-peak', label: 'Mills Peak Lookout', note: '57 miles, 5,500 feet of climbing' },
+    ],
+  },
+  {
+    id: 'sleep', count: true, short: 'Sleeping',
+    label: 'Where do you plan to sleep?',
+    options: [
+      { value: 'tent-solo', label: 'In a tent, by myself' },
+      { value: 'tent-shared', label: 'In a tent, shared with others' },
+      { value: 'cabin-yurt', label: 'In a cabin or the yurt', note: 'Booked and paid for separately. Text 530-322-0322.' },
+      { value: 'other', label: 'Somewhere else', detail: 'Where?' },
+    ],
+  },
+  {
+    id: 'breakfast', count: true, meal: true, short: 'Breakfast (Saturday and Sunday)',
+    label: 'Breakfast, Saturday and Sunday',
+    hint: 'Your choice covers both mornings.',
+    options: [
+      { value: MEAT, label: 'Meat', note: 'Bagel or burrito with egg, ham, cheese, and bacon' },
+      { value: VEG, label: 'Vegetarian', note: 'Oatmeal with dried fruit' },
+      { value: NONE, label: 'No breakfast for me' },
+    ],
+  },
+  {
+    id: 'friday', count: true, meal: true, short: 'Friday dinner',
+    label: 'Friday dinner from Cuccia\'s',
+    hint: 'Served with Caesar and spinach salads, garlic bread, and dessert.',
+    options: [
+      { value: MEAT, label: 'Meat', note: 'Pasta with pesto and grilled chicken, and meat ravioli' },
+      { value: VEG, label: 'Vegetarian', note: 'Mushroom-filled sacchetti with Alfredo sauce' },
+      { value: NONE, label: 'No Friday dinner for me' },
+    ],
+  },
+  {
+    id: 'saturdayDinner', count: true, meal: true, short: 'Saturday dinner',
+    label: 'Saturday dinner from Sierra Smokeshow',
+    hint: 'Served with potato salad, seasonal salad, cornbread, and banana cake.',
+    options: [
+      { value: MEAT, label: 'Meat and fish', note: 'Grilled tri-tip and cedar plank salmon' },
+      { value: VEG, label: 'Vegetarian', note: 'Smoked portobello mushrooms' },
+      { value: NONE, label: 'No Saturday dinner for me' },
+    ],
+  },
+];
+
+export const OTHER_FOOD = 'We also provide ride snacks on Saturday and Sunday (PB&J sandwiches, chips, and fruit), water, bubbly water, soda, coffee, tea, beer, and NA beer.';
+
+export const CANCEL_POLICY = 'If I cancel by April 30, 2027, I get 90% of my payment back. After April 30, 2027, I get no refund. I can transfer my entry to another rider, who must register and sign the waiver.';
+// The same policy, written to the rider, for the confirmation email.
+export const CANCEL_POLICY_EMAIL = 'If you cancel by April 30, 2027, you get 90% of your payment back. After April 30, 2027, you get no refund. You can transfer your entry to another rider, who must register and sign the waiver. To cancel or transfer, reply to this email.';
+
+// DRAFT: Forest approves these four lines, the agreement line, and the waiver before registration opens.
+export const CHECKLIST = [
+  { id: 'included', text: 'My entry includes two nights of tent camping (June 11 and 12), two dinners, two breakfasts, ride snacks, and a shuttle for one bag to and from High Camp. It does not include any support while I am riding.' },
+  { id: 'bag', text: `I must drop my bag with the shuttle ${BAG_DROP}.` },
+  { id: 'food', text: 'The meals, snacks, and drinks listed on this page are the only food provided.' },
+  { id: 'cancel', text: CANCEL_POLICY },
+];
+
+export const question = (id) => QUESTIONS.find((q) => q.id === id);
+export const answerLabel = (id, value) => question(id)?.options.find((o) => o.value === value)?.label || value || '';
+export const money = (cents) => `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
