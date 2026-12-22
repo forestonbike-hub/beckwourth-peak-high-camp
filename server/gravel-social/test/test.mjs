@@ -2,12 +2,13 @@
 // Uses stand-ins for Stripe and the database. No network, no real money, no real email.
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, createSign } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { fakeD1, fakeStripe, signature } from './fakes.mjs';
 import { handleApi } from '../api.js';
 import { handleAdmin } from '../admin.js';
 import * as svc from '../service.js';
 import { check, phone } from '../validate.js';
-import { CHECKLIST } from '../../../src/lib/gravel-social/event.js';
+import { BAG_PICKUP_PLACE, CHECKLIST } from '../../../src/lib/gravel-social/event.js';
 
 const SITE = 'https://highcamp.test';
 const SECRET = 'whsec_test';
@@ -98,11 +99,16 @@ await t('every checklist box is required, including the Sunday bag pickup', asyn
   }
   assert.equal(CHECKLIST.length, 5);
 });
-await t('the emails give the bag pickup time and the short meal answer', async () => {
+await t('the emails give the bag pickup time and place and the short meal answer', async () => {
   const w = await world();
   await w.join();
   const m = w.emails('Confirmation')[0].text;
-  assert.match(m, /Pick up your bag from the shuttle between 1 and 4 PM on Sunday, June 13/);
+  assert.ok(m.includes('Pick up your bag from the shuttle between 1 and 4 PM on Sunday, June 13, at Truckee Brewing Company, 10001 Soaring Way, Unit A, Suite 110, Truckee, CA 96161.'));
+  for (const e of w.db.raw.prepare('SELECT * FROM emails').all()) assert.ok(!/Alibi|to be announced/i.test(e.text + e.html), e.subject);
+  assert.ok(CHECKLIST.find((c) => c.id === 'pickup').text.includes(BAG_PICKUP_PLACE));
+  const page = readFileSync(new URL('../../../src/pages/gravel-social-june-2027.astro', import.meta.url), 'utf8');
+  assert.ok(page.includes(BAG_PICKUP_PLACE), 'the event page gives the same pickup address');
+  assert.ok(!/pick up your bag[^.]*Alibi|Alibi[^.]*pick up your bag/i.test(page), 'the event page has no old pickup spot');
   assert.match(m, /Saturday dinner: No Saturday dinner for me\n/);
 });
 await t('the exact waiver text is kept with the signature', async () => {

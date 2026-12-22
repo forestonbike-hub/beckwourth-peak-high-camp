@@ -12,7 +12,9 @@ export const EVENT = {
 };
 
 export const BAG_DROP = 'between 8 and 9 AM on Friday, June 11, at the Lift Co-Working parking lot in Truckee';
-export const BAG_PICKUP = 'between 1 and 4 PM on Sunday, June 13, in Truckee (location to be announced)';
+// The event page (gravel-social-june-2027.astro) also gives this address, in the Sunday plan and the packing answer.
+export const BAG_PICKUP_PLACE = 'Truckee Brewing Company, 10001 Soaring Way, Unit A, Suite 110, Truckee, CA 96161';
+export const BAG_PICKUP = `between 1 and 4 PM on Sunday, June 13, at ${BAG_PICKUP_PLACE}`;
 
 const MEAT = 'meat';
 const VEG = 'vegetarian';
