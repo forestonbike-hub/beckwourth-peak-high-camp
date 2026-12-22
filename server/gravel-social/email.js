@@ -130,11 +130,13 @@ export async function deliver(c, id) {
   const m = await c.db.prepare('SELECT * FROM emails WHERE id=?').bind(id).first();
   if (!m || m.status === 'sent') return;
   const mark = (status, error = '') => c.db.prepare('UPDATE emails SET status=?, error=?, sent_at=? WHERE id=?').bind(status, error.slice(0, 300), status === 'sent' ? c.iso() : null, id).run();
-  if (!c.env.EMAIL_TOKEN || !c.env.CLOUDFLARE_ACCOUNT_ID) { await mark('test'); return; }
+  const token = String(c.env.EMAIL_TOKEN || '').trim();   // a pasted token can carry a stray space or line break
+  if (!token || !c.env.CLOUDFLARE_ACCOUNT_ID) { await mark('test'); return; }
+  if (!/^[\x21-\x7e]+$/.test(token)) { await mark('failed', 'The email token saved in Cloudflare has a space or line break inside it. Paste the token again.'); return; }
   try {
     const r = await c.fetch(`https://api.cloudflare.com/client/v4/accounts/${c.env.CLOUDFLARE_ACCOUNT_ID}/email/sending/send`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${c.env.EMAIL_TOKEN}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: { address: c.env.EMAIL_FROM || EVENT.email, name: 'Beckwourth Peak High Camp' }, reply_to: EVENT.email,
         to: m.recipient, subject: m.subject, text: m.text, html: m.html,
@@ -145,7 +147,8 @@ export async function deliver(c, id) {
     const bounced = d.result?.permanent_bounces?.length || d.result?.suppressed_recipients?.length;
     if (r.ok && d.success && !bounced) await mark('sent');
     else await mark('failed', bounced ? 'The address did not accept the email.' : d.errors?.[0]?.message || `The email service returned ${r.status}.`);
-  } catch {
-    await mark('failed', 'The email service did not answer.');
+  } catch (e) {
+    console.error('gravel-social email', e?.name);   // the name only, never the token
+    await mark('failed', `The email service did not answer (${e?.name || 'unknown error'}).`);
   }
 }

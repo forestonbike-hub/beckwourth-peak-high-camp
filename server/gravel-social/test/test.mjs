@@ -33,7 +33,7 @@ async function world({ capacity = 40, price = [{ label: 'Event entry', cents: 25
   db.raw.prepare('UPDATE events SET capacity=?, open=?, lines=?').run(capacity, open, JSON.stringify(price));
   const fetchImpl = async (url, init) => {
     if (String(url).startsWith('https://stripe.fake')) return w.stripe.fetch(url, init);
-    if (String(url).includes('/email/sending/send')) { w.mail.push(JSON.parse(init.body)); return w.mailAnswer?.() ?? Response.json({ success: true, result: { delivered: ['x'], permanent_bounces: [] } }); }
+    if (String(url).includes('/email/sending/send')) { w.auth = new Headers(init.headers).get('Authorization'); w.mail.push(JSON.parse(init.body)); return w.mailAnswer?.() ?? Response.json({ success: true, result: { delivered: ['x'], permanent_bounces: [] } }); }
     if (w.certs && String(url).includes('/cdn-cgi/access/certs')) return Response.json({ keys: w.certs });
     throw new Error(`unexpected request ${url}`);
   };
@@ -417,6 +417,17 @@ await t('email: sends when set up, reports failures, and sends again', async () 
   assert.match((await w.admin(`/rider/${id}/resend`, { email: m.id })).text, /^problem=/);
   assert.equal(w.mail.at(-1).to, 'pat1@example.com');
   assert.equal(w.mail.at(-1).reply_to, 'contact@beckwourthpeakhighcamp.com');
+});
+await t('email: a stray space around the token is ignored, and one inside it is explained', async () => {
+  const w = await world({ env: { EMAIL_TOKEN: ' abc_123\n', CLOUDFLARE_ACCOUNT_ID: 'acct' } });
+  await w.join();
+  assert.equal(w.auth, 'Bearer abc_123');
+  assert.equal(w.emails('Confirmation')[0].status, 'sent');
+  const bad = await world({ env: { EMAIL_TOKEN: 'abc\n123', CLOUDFLARE_ACCOUNT_ID: 'acct' } });
+  const { id } = await bad.join();
+  assert.equal(bad.reg(id).status, 'confirmed');
+  assert.equal(bad.mail.length, 0);
+  assert.match(bad.emails('Confirmation')[0].error, /Paste the token again/);
 });
 
 // ---- who can open the dashboard
