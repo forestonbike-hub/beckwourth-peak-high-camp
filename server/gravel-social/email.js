@@ -1,5 +1,5 @@
 // Every email riders and High Camp receive, and the code that sends them.
-import { EVENT, BAG_DROP, QUESTIONS, CANCEL_POLICY_EMAIL, answerLabel, money } from '../../src/lib/gravel-social/event.js';
+import { EVENT, BAG_DROP, BAG_PICKUP, QUESTIONS, CANCEL_POLICY_EMAIL, answerLabel, money } from '../../src/lib/gravel-social/event.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const oneLine = (s) => String(s).replace(/\s+/g, ' ').trim().slice(0, 180);
@@ -41,7 +41,7 @@ export function confirmationEmail(r, event, site) {
       `Hi ${r.first_name},`,
       `You're registered for the ${EVENT.name}, ${EVENT.dates}. We can't wait to ride with you.`,
       { h: 'Before you ride' },
-      `Drop your bag with the shuttle ${BAG_DROP}. Pack your tent, sleeping bag, towel, and clothes for two nights in one duffel. After Sunday's ride, pick up your bag at Alibi Ale Works in Truckee.`,
+      `Drop your bag with the shuttle ${BAG_DROP}. Pack your tent, sleeping bag, towel, and clothes for two nights in one duffel. Pick up your bag from the shuttle ${BAG_PICKUP}.`,
       { button: 'See the routes and itinerary', url: `${site}${EVENT.page}` },
       ...(event.facebook_url ? [{ button: 'Join the riders\' Facebook group', url: event.facebook_url }] : []),
       { h: 'Your answers' },

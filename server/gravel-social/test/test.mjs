@@ -90,6 +90,21 @@ await t('a normal signup holds a spot, takes payment, confirms, and emails once'
   for (const part of ['June 11 to 13, 2027', 'between 8 and 9 AM', 'Event entry: $250.00', 'Total paid: $350.00', 'Vegetarian', 'April 30, 2027']) assert.ok(m.includes(part), part);
   assert.equal(await w.left(), 39);
 });
+await t('every checklist box is required, including the Sunday bag pickup', async () => {
+  for (const id of ['included', 'bag', 'pickup', 'food', 'cancel']) {
+    const f = form();
+    f.checklist[id] = false;
+    assert.deepEqual(Object.keys(check(f).errors), [`check-${id}`]);
+  }
+  assert.equal(CHECKLIST.length, 5);
+});
+await t('the emails give the bag pickup time and the short meal answer', async () => {
+  const w = await world();
+  await w.join();
+  const m = w.emails('Confirmation')[0].text;
+  assert.match(m, /Pick up your bag from the shuttle between 1 and 4 PM on Sunday, June 13/);
+  assert.match(m, /Saturday dinner: No Saturday dinner for me\n/);
+});
 await t('the exact waiver text is kept with the signature', async () => {
   const w = await world();
   const { id } = await w.join();

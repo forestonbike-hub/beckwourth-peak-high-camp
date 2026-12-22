@@ -12,12 +12,15 @@ export const EVENT = {
 };
 
 export const BAG_DROP = 'between 8 and 9 AM on Friday, June 11, at the Lift Co-Working parking lot in Truckee';
+export const BAG_PICKUP = 'between 1 and 4 PM on Sunday, June 13, in Truckee (location to be announced)';
 
 const MEAT = 'meat';
 const VEG = 'vegetarian';
 const NONE = 'none';
+const OWN_PLANS = 'I\'ll share my plans with the organizer';   // the form adds this after the short label
 
-// One entry per question. `count` marks the questions the dashboard totals.
+// One entry per question. `count` marks the questions the dashboard totals. The form shows an option's
+// `more` text after its label. The dashboard and the emails show only the label.
 export const QUESTIONS = [
   {
     id: 'start', count: true, short: 'Start and finish',
@@ -52,7 +55,7 @@ export const QUESTIONS = [
     options: [
       { value: MEAT, label: 'Meat', note: 'Bagel or burrito with egg, ham, cheese, and bacon' },
       { value: VEG, label: 'Vegetarian', note: 'Oatmeal with dried fruit' },
-      { value: NONE, label: 'No breakfast for me' },
+      { value: NONE, label: 'No breakfast for me', more: OWN_PLANS },
     ],
   },
   {
@@ -62,7 +65,7 @@ export const QUESTIONS = [
     options: [
       { value: MEAT, label: 'Meat', note: 'Pasta with pesto and grilled chicken, and meat ravioli' },
       { value: VEG, label: 'Vegetarian', note: 'Mushroom-filled sacchetti with Alfredo sauce' },
-      { value: NONE, label: 'No Friday dinner for me' },
+      { value: NONE, label: 'No Friday dinner for me', more: OWN_PLANS },
     ],
   },
   {
@@ -72,7 +75,7 @@ export const QUESTIONS = [
     options: [
       { value: MEAT, label: 'Meat and fish', note: 'Grilled tri-tip and cedar plank salmon' },
       { value: VEG, label: 'Vegetarian', note: 'Smoked portobello mushrooms' },
-      { value: NONE, label: 'No Saturday dinner for me' },
+      { value: NONE, label: 'No Saturday dinner for me', more: OWN_PLANS },
     ],
   },
 ];
@@ -83,10 +86,11 @@ export const CANCEL_POLICY = 'If I cancel by April 30, 2027, I get 90% of my pay
 // The same policy, written to the rider, for the confirmation email.
 export const CANCEL_POLICY_EMAIL = 'If you cancel by April 30, 2027, you get 90% of your payment back. After April 30, 2027, you get no refund. You can transfer your entry to another rider, who must register and sign the waiver. To cancel or transfer, reply to this email.';
 
-// DRAFT: Forest approves these four lines, the agreement line, and the waiver before registration opens.
+// DRAFT: Forest approves these five lines, the agreement line, and the waiver before registration opens.
 export const CHECKLIST = [
   { id: 'included', text: 'My entry includes two nights of tent camping (June 11 and 12), two dinners, two breakfasts, ride snacks, and a shuttle for one bag to and from High Camp. It does not include any support while I am riding.' },
   { id: 'bag', text: `I must drop my bag with the shuttle ${BAG_DROP}.` },
+  { id: 'pickup', text: `I must pick up my bag from the shuttle ${BAG_PICKUP}.` },
   { id: 'food', text: 'The meals, snacks, and drinks listed on this page are the only food provided.' },
   { id: 'cancel', text: CANCEL_POLICY },
 ];

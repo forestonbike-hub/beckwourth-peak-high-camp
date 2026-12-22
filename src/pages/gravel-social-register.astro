@@ -18,7 +18,8 @@ const error = 'mt-1.5 text-sm font-bold text-red-700 empty:hidden';
 const legend = 'font-heading text-xl font-bold uppercase tracking-wide text-charcoal mb-1';
 const card = 'flex items-start gap-3 bg-white border border-charcoal/25 px-4 py-3.5 cursor-pointer hover:border-cobalt has-[:checked]:border-cobalt has-[:checked]:bg-cobalt/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-cobalt';
 const radio = 'mt-1 h-5 w-5 flex-none accent-cobalt';
-const primary = 'bg-cobalt text-white hover:bg-blue-700 font-heading font-bold uppercase tracking-widest px-8 py-4 transition-colors disabled:opacity-60 disabled:cursor-wait focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt';
+const primary = 'bg-cobalt text-white hover:bg-blue-700 font-heading font-bold uppercase tracking-widest px-8 py-4 transition-colors disabled:bg-charcoal/40 disabled:hover:bg-charcoal/40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt';
+const needs = 'font-sans text-charcoal/80 mt-10 min-h-[1.5rem]';
 const plain = 'text-charcoal underline underline-offset-4 hover:text-cobalt font-sans font-bold px-2 py-4';
 const heading = 'font-heading text-3xl md:text-4xl font-bold uppercase tracking-wide text-charcoal mb-2 focus:outline-none';
 const contact = [
@@ -113,7 +114,8 @@ const emergency = [
               ))}
             </div>
           </fieldset>
-          <div class="mt-10"><button type="button" data-next class={primary}>Continue</button></div>
+          <p data-needs class={needs}><span aria-live="polite"></span> <button type="button" data-show class="text-cobalt underline font-bold" hidden>Show me</button></p>
+          <div class="mt-3"><button type="button" data-next class={primary} disabled>Continue</button></div>
         </div>
 
         <!-- 2. RIDE AND MEALS -->
@@ -128,7 +130,7 @@ const emergency = [
                   <label class={card}>
                     <input type="radio" name={q.id} value={o.value} class={radio} />
                     <span class="font-sans">
-                      <span class="block font-bold">{o.label}</span>
+                      <span class="block font-bold">{o.more ? `${o.label} - ${o.more}` : o.label}</span>
                       {o.note && <span class="block text-charcoal/80 text-[15px]">{o.note}</span>}
                     </span>
                   </label>
@@ -150,7 +152,7 @@ const emergency = [
             <textarea id="comments" name="comments" rows="3" maxlength="2000" class={input}></textarea>
           </div>
           <fieldset>
-            <legend class={legend}>Please confirm</legend>
+            <legend class={legend}>Please confirm that you understand the following</legend>
             <div class="grid gap-2.5 mt-3">
               {CHECKLIST.map((c) => (
                 <div>
@@ -160,7 +162,8 @@ const emergency = [
               ))}
             </div>
           </fieldset>
-          <div class="mt-10 flex items-center gap-4"><button type="button" data-next class={primary}>Continue</button><button type="button" data-back class={plain}>Back</button></div>
+          <p data-needs class={needs}><span aria-live="polite"></span> <button type="button" data-show class="text-cobalt underline font-bold" hidden>Show me</button></p>
+          <div class="mt-3 flex items-center gap-4"><button type="button" data-next class={primary} disabled>Continue</button><button type="button" data-back class={plain}>Back</button></div>
         </div>
 
         <!-- 3. WAIVER. Shown in full and at full size on purpose: a release that is hidden or tiny may not hold up. -->
@@ -182,7 +185,8 @@ const emergency = [
           </div>
           <!-- DRAFT agreement line: Forest approves it before registration opens. -->
           <p class="font-sans text-charcoal/80 mt-8">By clicking <span data-submit-name>Continue to payment</span>, you agree to the waiver and to the cancellation policy you confirmed in the last step. Here is our <a href="/privacy" target="_blank" class="text-cobalt underline">privacy policy</a>.</p>
-          <div class="mt-6 flex items-center gap-4"><button type="submit" id="gs-submit" class={primary}>Continue to payment</button><button type="button" data-back class={plain}>Back</button></div>
+          <p data-needs class={`${needs} !mt-6`}><span aria-live="polite"></span> <button type="button" data-show class="text-cobalt underline font-bold" hidden>Show me</button></p>
+          <div class="mt-3 flex items-center gap-4"><button type="submit" id="gs-submit" class={primary} disabled>Continue to payment</button><button type="button" data-back class={plain}>Back</button></div>
         </div>
 
         <!-- 4. PAYMENT -->
@@ -223,6 +227,7 @@ const emergency = [
   let held: { id: string; expiresAt: string; total: number } | null = null;
   let checkout: any = null;
   let timer = 0;
+  let busy = false;
 
   const field = (name: string) => form.elements.namedItem(name) as any;
   const val = (name: string) => field(name)?.value ?? '';
@@ -281,6 +286,7 @@ const emergency = [
       if (i === n) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
     });
     problem();
+    refresh();
     if (!focus) return;
     form.scrollIntoView({ block: 'start' });
     window.scrollBy(0, -90);   // clears the sticky menu
@@ -300,6 +306,31 @@ const emergency = [
       if (text && !first) first = target;
     });
     return first as HTMLElement | null;
+  }
+  // Turns on the button once every answer on this step is good. Until then, says what is still needed.
+  const NEEDS = ['detail', 'answer', 'signature'];
+  const stepButton = (n: number) => panels[n].querySelector<HTMLButtonElement>('[data-next], [type="submit"]');
+  function refresh() {
+    const b = stepButton(step);
+    if (!b || busy) return;
+    const errors = check(read()).errors || {};
+    const open = [...panels[step].querySelectorAll<HTMLElement>('[data-error]')].map((el) => el.dataset.error!).filter((name) => (errors as any)[name]);
+    const boxes = open.filter((name) => field(name)?.type === 'checkbox').length;
+    const answers = open.length - boxes;
+    const parts = [answers && `${answers} ${NEEDS[step]}${answers > 1 ? 's' : ''}`, boxes && `${boxes} ${boxes > 1 ? 'boxes' : 'box'} to check`].filter(Boolean);
+    const line = panels[step].querySelector<HTMLElement>('[data-needs]')!;
+    const text = parts.length ? `Still needed: ${parts.join(' and ')}.` : '';
+    if (line.firstElementChild!.textContent !== text) line.firstElementChild!.textContent = text;
+    line.querySelector<HTMLElement>('[data-show]')!.hidden = !text;
+    b.disabled = open.length > 0;
+  }
+  // When a rider leaves a box with a mistake in it, says so right away.
+  function markOne(name: string) {
+    const el = form.querySelector<HTMLElement>(`[data-error="${name}"]`);
+    if (!el || !String(val(name)).trim()) return;
+    const text = (check(read()).errors as any)?.[name] || '';
+    el.textContent = text;
+    if (text) field(name).setAttribute?.('aria-invalid', 'true'); else field(name).removeAttribute?.('aria-invalid');
   }
   function stepIsGood(n: number) {
     const first = mark(check(read()).errors || {}, panels[n]);
@@ -337,6 +368,7 @@ const emergency = [
   async function submit() {
     const button = $('gs-submit') as HTMLButtonElement;
     const name = button.textContent!;
+    busy = true;
     button.disabled = true;
     button.textContent = 'One moment...';
     problem();
@@ -362,8 +394,10 @@ const emergency = [
       if (e?.data?.code === 'full' || e?.data?.code === 'closed') { start(); return; }
       problem(sorry(e));
     } finally {
-      button.disabled = false;
+      busy = false;
       button.textContent = name;
+      button.disabled = false;
+      refresh();
     }
   }
 
@@ -449,10 +483,17 @@ const emergency = [
     }
   }
 
-  form.addEventListener('input', (e) => { const n = (e.target as HTMLInputElement).name; const el = form.querySelector(`[data-error="${n}"]`); if (el) el.textContent = ''; save(); });
-  form.addEventListener('change', () => { showDetails(); save(); });
+  form.addEventListener('input', (e) => { const n = (e.target as HTMLInputElement).name; const el = form.querySelector(`[data-error="${n}"]`); if (el) el.textContent = ''; form.querySelectorAll(`[name="${n}"]`).forEach((x) => x.removeAttribute('aria-invalid')); save(); refresh(); });
+  form.addEventListener('change', (e) => { showDetails(); save(); refresh(); const t = e.target as HTMLInputElement; if (['text', 'email', 'tel'].includes(t.type)) markOne(t.name); });
+  // Enter moves on when the step is done. Otherwise it shows what is missing.
+  form.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !(e.target instanceof HTMLInputElement)) return;
+    e.preventDefault();
+    if (stepIsGood(step)) stepButton(step)?.click();
+  });
   form.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
+    if (t.closest('[data-show]')) stepIsGood(step);
     if (t.closest('[data-next]') && stepIsGood(step)) go(step + 1);
     if (t.closest('[data-back]')) { if (step === 3) closeCheckout(); go(step === 3 ? 0 : step - 1); }
   });
