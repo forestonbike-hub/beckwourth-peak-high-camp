@@ -54,7 +54,7 @@ td.n{text-align:right;font-weight:700;padding-right:0;font-variant-numeric:tabul
 .tabs a.on{background:#1C1C1C;border-color:#1C1C1C;color:#fff}
 label{display:block;font-weight:700;margin:12px 0 4px}
 label.check{font-weight:400;display:flex;gap:9px;align-items:flex-start}label.check input{width:18px;height:18px;margin-top:3px;flex:none}
-input[type=text],input[type=email],input[type=number],input[type=search],input[type=url],textarea{width:100%;font:inherit;padding:10px 11px;border:1px solid #8c8a84;background:#fff;color:#1C1C1C}
+input[type=text],input[type=email],input[type=number],input[type=search],input[type=url],input[type=tel],textarea{width:100%;font:inherit;padding:10px 11px;border:1px solid #8c8a84;background:#fff;color:#1C1C1C}
 input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #0E75D8;outline-offset:2px}
 button,.button{display:inline-block;font:700 16px/1.2 Lato,sans-serif;background:#0b62b6;color:#fff;border:0;padding:12px 18px;margin:14px 8px 0 0;cursor:pointer;text-decoration:none}
 button:hover,.button:hover{background:#084d90}
@@ -183,6 +183,8 @@ export function settings({ who, flash, event, counts, site }) {
 <div class="row"><b>Name</b><b>Amount</b></div>
 ${rows.map((l, i) => `<div class="row"><input type="text" name="label" value="${esc(l.label)}" maxlength="80" aria-label="Line ${i + 1} name"><input type="text" inputmode="decimal" name="amount" value="${l.cents ? (l.cents / 100).toFixed(2) : ''}" aria-label="Line ${i + 1} amount"></div>`).join('')}
 <label for="fb">Facebook group link (optional, goes in the confirmation email)</label><input id="fb" type="url" name="facebook" value="${esc(event.facebook_url)}">
+<label for="rp">Phone for help on a ride (optional, goes in the confirmation email)</label><input id="rp" type="tel" name="ridePhone" value="${esc(event.ride_phone)}" maxlength="40">
+<p class="muted">Riders call this number for a mechanical problem they cannot fix. If it is blank, the email tells them to text ${EVENT.phone}.</p>
 <button>Save settings</button></form></div>
 <p class="muted">Registration page: <a href="${esc(site)}${EVENT.registerPage}">${esc(site)}${EVENT.registerPage}</a></p>`, { who, flash, on: 'settings' });
 }

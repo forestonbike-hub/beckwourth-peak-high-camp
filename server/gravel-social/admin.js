@@ -1,6 +1,6 @@
 // The private dashboard at /gravel-social-admin/. Every request passes the sign-in check first.
 import { signedInEmail } from './access.js';
-import { validEmail } from './validate.js';
+import { validEmail, phone } from './validate.js';
 import { deliver } from './email.js';
 import * as svc from './service.js';
 import * as pages from './admin-pages.js';
@@ -51,12 +51,15 @@ async function act(c, who, parts, form) {
     const capacity = Number(form.get('capacity'));
     const open = form.get('open') === '1' ? 1 : 0;
     const facebook = text(form.get('facebook'), 300);
+    const rideInput = text(form.get('ridePhone'), 40);
+    const ridePhone = phone(rideInput);
     if (!Number.isInteger(capacity) || capacity < 0 || capacity > 500) throw new svc.Refused('Enter a spot limit from 0 to 500.');
     if (open && lines.reduce((s, l) => s + l.cents, 0) < 100) throw new svc.Refused('Set the price before you open registration.');
     if (facebook && !/^https:\/\/(www\.|m\.)?facebook\.com\//.test(facebook)) throw new svc.Refused('The Facebook link must start with https://www.facebook.com/');
+    if (rideInput && !ridePhone) throw new svc.Refused('Enter the ride help phone number with its area code.');
     const before = await svc.getEvent(c);
     await c.db.batch([
-      c.db.prepare('UPDATE events SET capacity=?, open=?, lines=?, facebook_url=? WHERE slug=?').bind(capacity, open, JSON.stringify(lines), facebook, EVENT.slug),
+      c.db.prepare('UPDATE events SET capacity=?, open=?, lines=?, facebook_url=?, ride_phone=? WHERE slug=?').bind(capacity, open, JSON.stringify(lines), facebook, ridePhone || '', EVENT.slug),
       svc.log(c, who, null, `Settings: ${capacity} spots, price $${(lines.reduce((s, l) => s + l.cents, 0) / 100).toFixed(2)}, registration ${open ? 'open' : 'closed'}`),
     ]);
     return ['/settings', before.open === open ? 'Settings saved.' : `Settings saved. Registration is ${open ? 'open' : 'closed'}.`];

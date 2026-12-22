@@ -1,5 +1,6 @@
 // Every email riders and High Camp receive, and the code that sends them.
-import { EVENT, BAG_DROP, BAG_PICKUP, QUESTIONS, CANCEL_POLICY_EMAIL, answerLabel, money } from '../../src/lib/gravel-social/event.js';
+import { EVENT, QUESTIONS, CANCEL_POLICY_EMAIL, answerLabel, money } from '../../src/lib/gravel-social/event.js';
+import { riderInfo } from './rider-info.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const oneLine = (s) => String(s).replace(/\s+/g, ' ').trim().slice(0, 180);
@@ -10,26 +11,32 @@ export const answerText = (r, id) => {
   return [answerLabel(id, a[id]), a[`${id}Detail`]].filter(Boolean).join(': ');
 };
 
-// Blocks: a string is a paragraph, { h } a heading, { rows } a table, { button, url } a link.
+// Blocks: a string is a paragraph, { h } a heading, { rows } a table, { list } bullets, { button, url } a link.
+// A row's value or a bullet can also be { t, link, url }: text that ends in a link.
+const plain = (x) => (x?.url ? `${x.t} ${x.link}: ${x.url}` : x);
+const rich = (x) => (x?.url ? `${esc(x.t)} <a href="${esc(x.url)}" style="color:#0E75D8;font-weight:bold">${esc(x.link)}</a>` : esc(x).replace(/\n/g, '<br>'));
 function render(blocks) {
   const text = blocks.map((b) => {
     if (typeof b === 'string') return b;
     if (b.h) return b.h.toUpperCase();
-    if (b.rows) return b.rows.map(([k, v]) => `${k}: ${v}`).join('\n');
+    if (b.rows) return b.rows.map(([k, v]) => `${k}: ${plain(v)}`).join('\n');
+    if (b.list) return b.list.map((x) => `- ${plain(x)}`).join('\n');
     return `${b.button}: ${b.url}`;
   }).join('\n\n');
   const p = 'margin:0 0 16px;font:16px/1.55 Lato,Arial,sans-serif;color:#3E3E3E';
   const html = `<div style="background:#FAFAF7;padding:24px 12px"><div style="max-width:600px;margin:0 auto;background:#fff;padding:28px 24px;border-top:4px solid #0E75D8">${blocks.map((b) => {
     if (typeof b === 'string') return `<p style="${p}">${esc(b).replace(/\n/g, '<br>')}</p>`;
     if (b.h) return `<h2 style="margin:26px 0 10px;font:bold 18px/1.3 Oswald,Arial,sans-serif;color:#3E3E3E;text-transform:uppercase">${esc(b.h)}</h2>`;
-    if (b.rows) return `<table role="presentation" style="border-collapse:collapse;width:100%;margin:0 0 16px">${b.rows.map(([k, v]) => `<tr><td style="padding:7px 14px 7px 0;border-bottom:1px solid #eee;font:15px/1.45 Lato,Arial,sans-serif;color:#666;vertical-align:top">${esc(k)}</td><td style="padding:7px 0;border-bottom:1px solid #eee;font:15px/1.45 Lato,Arial,sans-serif;color:#3E3E3E">${esc(v).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>`;
+    if (b.rows) return `<table role="presentation" style="border-collapse:collapse;width:100%;margin:0 0 16px">${b.rows.map(([k, v]) => `<tr><td style="padding:7px 14px 7px 0;border-bottom:1px solid #eee;font:15px/1.45 Lato,Arial,sans-serif;color:#666;vertical-align:top">${esc(k)}</td><td style="padding:7px 0;border-bottom:1px solid #eee;font:15px/1.45 Lato,Arial,sans-serif;color:#3E3E3E;vertical-align:top">${rich(v)}</td></tr>`).join('')}</table>`;
+    if (b.list) return `<ul style="margin:0 0 16px;padding:0 0 0 22px;font:16px/1.55 Lato,Arial,sans-serif;color:#3E3E3E">${b.list.map((x) => `<li style="margin:0 0 6px">${rich(x)}</li>`).join('')}</ul>`;
     return `<p style="margin:0 0 20px"><a href="${esc(b.url)}" style="display:inline-block;background:#0E75D8;color:#fff;font:bold 16px Lato,Arial,sans-serif;text-decoration:none;padding:12px 22px">${esc(b.button)}</a></p>`;
   }).join('')}</div></div>`;
   return { text, html };
 }
 
 const answerRows = (r) => QUESTIONS.map((q) => [q.short, answerText(r, q.id)]);
-const sign = `Questions? Reply to this email or text us at ${EVENT.phone}.\n\nForest and Annie\nBeckwourth Peak High Camp`;
+const names = 'Forest and Annie\nBeckwourth Peak High Camp';
+const sign = `Questions? Reply to this email or text us at ${EVENT.phone}.\n\n${names}`;
 
 export function confirmationEmail(r, event, site) {
   const lines = JSON.parse(event.lines || '[]').filter((l) => l.cents > 0);
@@ -40,16 +47,18 @@ export function confirmationEmail(r, event, site) {
     ...render([
       `Hi ${r.first_name},`,
       `You're registered for the ${EVENT.name}, ${EVENT.dates}. We can't wait to ride with you.`,
-      { h: 'Before you ride' },
-      `Drop your bag with the shuttle ${BAG_DROP}. Pack your tent, sleeping bag, towel, and clothes for two nights in one duffel. Pick up your bag from the shuttle ${BAG_PICKUP}.`,
-      { button: 'See the routes and itinerary', url: `${site}${EVENT.page}` },
-      ...(event.facebook_url ? [{ button: 'Join the riders\' Facebook group', url: event.facebook_url }] : []),
+      `Keep this email. It has what you need for the weekend, and your answers${paid ? ' and receipt' : ''} are near the end.`,
+      { button: 'See the event page and itinerary', url: `${site}${EVENT.page}` },
+      ...(event.facebook_url ? ['We post updates in our private Facebook group. You can also chat with other riders and plan carpools there.', { button: 'Join the riders\' Facebook group', url: event.facebook_url }] : []),
+      ...riderInfo(event),
       { h: 'Your answers' },
       { rows: [...answerRows(r), ['Emergency contact', `${r.emergency_name}, ${r.emergency_phone}`], ...(r.comments ? [['Your note', r.comments]] : [])] },
       'Need to change an answer? Reply to this email.',
       ...(paid ? [{ h: 'Your payment' }, { rows: [...receipt, ['Total paid', money(r.amount_cents)]] }] : []),
       ...(paid ? [{ h: 'If your plans change' }, CANCEL_POLICY_EMAIL] : []),
-      sign,
+      { h: 'Questions?' },
+      `First, check the event page.${event.facebook_url ? ' Second, post your question in the Facebook group, because other riders may have the same one.' : ''} For anything else, reply to this email or text us at ${EVENT.phone}.`,
+      names,
     ]),
   };
 }

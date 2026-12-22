@@ -88,7 +88,7 @@ await t('a normal signup holds a spot, takes payment, confirms, and emails once'
   assert.equal(w.emails('Confirmation').length, 1);
   assert.equal(w.emails('Notice to High Camp').length, 1);
   const m = w.emails('Confirmation')[0].text;
-  for (const part of ['June 11 to 13, 2027', 'between 8 and 9 AM', 'Event entry: $250.00', 'Total paid: $350.00', 'Vegetarian', 'April 30, 2027']) assert.ok(m.includes(part), part);
+  for (const part of ['June 11 to 13, 2027', 'Between 8 and 9 AM', 'Event entry: $250.00', 'Total paid: $350.00', 'Vegetarian', 'April 30, 2027']) assert.ok(m.includes(part), part);
   assert.equal(await w.left(), 39);
 });
 await t('every checklist box is required, including the Sunday bag pickup', async () => {
@@ -103,13 +103,28 @@ await t('the emails give the bag pickup time and place and the short meal answer
   const w = await world();
   await w.join();
   const m = w.emails('Confirmation')[0].text;
-  assert.ok(m.includes('Pick up your bag from the shuttle between 1 and 4 PM on Sunday, June 13, at Truckee Brewing Company, 10001 Soaring Way, Unit A, Suite 110, Truckee, CA 96161.'));
+  assert.ok(m.includes('Sunday bag pickup: Between 1 and 4 PM on Sunday, June 13, at Truckee Brewing Company, 10001 Soaring Way, Unit A, Suite 110, Truckee, CA 96161.'));
   for (const e of w.db.raw.prepare('SELECT * FROM emails').all()) assert.ok(!/Alibi|to be announced/i.test(e.text + e.html), e.subject);
   assert.ok(CHECKLIST.find((c) => c.id === 'pickup').text.includes(BAG_PICKUP_PLACE));
   const page = readFileSync(new URL('../../../src/pages/gravel-social-june-2027.astro', import.meta.url), 'utf8');
   assert.ok(page.includes(BAG_PICKUP_PLACE), 'the event page gives the same pickup address');
   assert.ok(!/pick up your bag[^.]*Alibi|Alibi[^.]*pick up your bag/i.test(page), 'the event page has no old pickup spot');
   assert.match(m, /Saturday dinner: No Saturday dinner for me\n/);
+});
+await t('the confirmation email covers everything riders were sent in 2026', async () => {
+  const w = await world();
+  await w.join();
+  const parts = ['fresh sealant', 'brake pads', 'at least 2 liters of water', 'repair tools', 'no mechanical or sweep support', 'weather forecast for Portola', 'Between 8 and 9 AM on Friday, June 11', 'shampoo, conditioner, and body wash', 'WiFi', 'size and weight reasonable', '2-person tent', 'ground pad', 'sleeping bag', 'Bug spray', 'long sleeves and pants', 'Battery pack', 'Tennis shoes', 'Towel', 'zip-top bag', 'Rain jacket', 'maps.app.goo.gl/iqii5Qf4CnJRjWCc9', 'maps.app.goo.gl/KUNq3itqeScx5emFA', 'there are bears', 'ridewithgps.com/events/', 'youtu.be/PNZeXZkkMBA', 'youtu.be/qPUjjl0LQ3I', 'rolls out at 9 AM', 'start by 8:15 AM', 'no water here', 'Call 911', 'about 80% of the routes', 'last resort', 'massage', '/gravel-social-june-2027/', 'Forest and Annie', '530-322-0322'];
+  const m = w.emails('Confirmation')[0];
+  for (const p of parts) for (const v of [m.text, m.html]) assert.ok(v.includes(p), p);
+  assert.ok(!/facebook/i.test(m.text) && m.text.includes('Text us at 530-322-0322. We may have a vehicle'));
+  assert.ok(!/undefined|null|\[object/.test(m.text + m.html));
+  assert.match((await w.admin('/settings', { open: '1', capacity: '40', label: 'Entry', amount: '350', facebook: 'https://www.facebook.com/groups/1/', ridePhone: '5305550123' })).text, /^done=/);
+  await w.join(2);
+  const n = w.emails('Confirmation')[1].text;
+  assert.ok(n.includes('https://www.facebook.com/groups/1/') && n.includes('post your question in the Facebook group'));
+  assert.ok(/Call us at \(?530\)?[ -]555-0123\. We may have a vehicle/.test(n));
+  assert.match((await w.admin('/settings', { open: '1', capacity: '40', label: 'Entry', amount: '350', ridePhone: '123' })).text, /^problem=Enter the ride help phone/);
 });
 await t('the exact waiver text is kept with the signature', async () => {
   const w = await world();

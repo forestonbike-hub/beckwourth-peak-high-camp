@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS events (
   lines TEXT NOT NULL DEFAULT '[]',          -- the receipt lines: [{"label":"Event entry","cents":10000}]
   refund_percent INTEGER NOT NULL,
   refund_until TEXT NOT NULL,                -- the first moment the refund no longer applies
-  facebook_url TEXT NOT NULL DEFAULT ''
+  facebook_url TEXT NOT NULL DEFAULT '',
+  ride_phone TEXT NOT NULL DEFAULT ''        -- who riders call for help on a ride, in the confirmation email
 );
 
 -- held: at the payment step. invited: a spot saved for a rider added by hand. confirmed: in.
