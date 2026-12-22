@@ -8,7 +8,16 @@ CREATE TABLE IF NOT EXISTS events (
   refund_percent INTEGER NOT NULL,
   refund_until TEXT NOT NULL,                -- the first moment the refund no longer applies
   facebook_url TEXT NOT NULL DEFAULT '',
-  ride_phone TEXT NOT NULL DEFAULT ''        -- who riders call for help on a ride, in the confirmation email
+  info_key TEXT NOT NULL DEFAULT ''          -- the private part of the rider info page's address
+);
+
+-- Every saved version of the rider info. The newest one shows on the page and in the confirmation email.
+CREATE TABLE IF NOT EXISTS rider_info (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_slug TEXT NOT NULL REFERENCES events(slug),
+  text TEXT NOT NULL,
+  who TEXT NOT NULL,
+  created_at TEXT NOT NULL
 );
 
 -- held: at the payment step. invited: a spot saved for a rider added by hand. confirmed: in.
@@ -92,5 +101,5 @@ CREATE TABLE IF NOT EXISTS history (
 
 -- Closed, with no price. The dashboard sets the price before it lets registration open.
 -- The 90% refund applies through April 30, 2027, Pacific time.
-INSERT OR IGNORE INTO events (slug, capacity, open, lines, refund_percent, refund_until)
-VALUES ('gravel-social-june-2027', 40, 0, '[]', 90, '2027-05-01T07:00:00.000Z');
+INSERT OR IGNORE INTO events (slug, capacity, open, lines, refund_percent, refund_until, info_key)
+VALUES ('gravel-social-june-2027', 40, 0, '[]', 90, '2027-05-01T07:00:00.000Z', lower(hex(randomblob(16))));

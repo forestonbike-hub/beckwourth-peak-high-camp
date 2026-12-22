@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import { fakeD1, fakeStripe, signature } from './fakes.mjs';
 import { handleApi } from '../api.js';
 import { handleAdmin } from '../admin.js';
+import { handleInfo } from '../info-page.js';
+import { blocks, STARTING_TEXT } from '../rider-info.js';
 import * as svc from '../service.js';
 import { check, phone } from '../validate.js';
 import { BAG_PICKUP_PLACE, CHECKLIST } from '../../../src/lib/gravel-social/event.js';
@@ -114,17 +116,61 @@ await t('the emails give the bag pickup time and place and the short meal answer
 await t('the confirmation email covers everything riders were sent in 2026', async () => {
   const w = await world();
   await w.join();
-  const parts = ['fresh sealant', 'brake pads', 'at least 2 liters of water', 'repair tools', 'no mechanical or sweep support', 'weather forecast for Portola', 'Between 8 and 9 AM on Friday, June 11', 'shampoo, conditioner, and body wash', 'WiFi', 'size and weight reasonable', '2-person tent', 'ground pad', 'sleeping bag', 'Bug spray', 'long sleeves and pants', 'Battery pack', 'Tennis shoes', 'Towel', 'zip-top bag', 'Rain jacket', 'maps.app.goo.gl/iqii5Qf4CnJRjWCc9', 'maps.app.goo.gl/KUNq3itqeScx5emFA', 'there are bears', 'ridewithgps.com/events/', 'youtu.be/PNZeXZkkMBA', 'youtu.be/qPUjjl0LQ3I', 'rolls out at 9 AM', 'start by 8:15 AM', 'no water here', 'Call 911', 'about 80% of the routes', 'last resort', 'massage', '/gravel-social-june-2027/', 'Forest and Annie', '530-322-0322'];
+  const parts = ['fresh sealant', 'brake pads', 'at least 2 liters of water', 'repair tools', 'no mechanical or sweep support', 'weather forecast for Portola', 'Between 8 and 9 AM on Friday, June 11', 'shampoo, conditioner, and body wash', 'WiFi', 'size and weight reasonable', '2-person tent', 'ground pad', 'sleeping bag', 'Bug spray', 'long sleeves and pants', 'Battery pack', 'Tennis shoes', 'Towel', 'zip-top bag', 'Rain jacket', 'maps.app.goo.gl/iqii5Qf4CnJRjWCc9', 'maps.app.goo.gl/KUNq3itqeScx5emFA', 'there are bears', 'ridewithgps.com/events/', 'youtu.be/PNZeXZkkMBA', 'youtu.be/qPUjjl0LQ3I', 'rolls out at 9 AM', 'start by 8:15 AM', 'no water here', 'Call 911', 'about 80% of the routes', 'last resort', '/gravel-social-june-2027/', 'Forest and Annie', '530-322-0322'];
   const m = w.emails('Confirmation')[0];
   for (const p of parts) for (const v of [m.text, m.html]) assert.ok(v.includes(p), p);
-  assert.ok(!/facebook/i.test(m.text) && m.text.includes('Text us at 530-322-0322. We may have a vehicle'));
+  assert.ok(!/facebook|massage|yoga/i.test(m.text) && m.text.includes('Text us at 530-322-0322. We may have a vehicle'));
   assert.ok(!/undefined|null|\[object/.test(m.text + m.html));
-  assert.match((await w.admin('/settings', { open: '1', capacity: '40', label: 'Entry', amount: '350', facebook: 'https://www.facebook.com/groups/1/', ridePhone: '5305550123' })).text, /^done=/);
+  assert.match((await w.admin('/settings', { open: '1', capacity: '40', label: 'Entry', amount: '350', facebook: 'https://www.facebook.com/groups/1/' })).text, /^done=/);
   await w.join(2);
   const n = w.emails('Confirmation')[1].text;
   assert.ok(n.includes('https://www.facebook.com/groups/1/') && n.includes('post your question in the Facebook group'));
-  assert.ok(/Call us at \(?530\)?[ -]555-0123\. We may have a vehicle/.test(n));
-  assert.match((await w.admin('/settings', { open: '1', capacity: '40', label: 'Entry', amount: '350', ridePhone: '123' })).text, /^problem=Enter the ride help phone/);
+});
+await t('saved rider info shows on the private page and in the next email', async () => {
+  const w = await world();
+  const key = w.db.raw.prepare('SELECT info_key FROM events').get().info_key;
+  assert.match(key, /^[0-9a-f]{32}$/);
+  const open = async (path, method = 'GET') => { const r = await handleInfo(new Request(`${SITE}/gravel-social-info/${path}`, { method }), w.ctx()); return { status: r.status, headers: r.headers, text: await r.text() }; };
+  const first = await open(key);
+  assert.equal(first.status, 200);
+  assert.ok(first.text.includes('fresh sealant') && first.text.includes('Parking') === false && first.text.includes('PARKING'));
+  assert.ok(!first.text.includes('Last updated') && !/undefined|null|\[object|<script/.test(first.text));
+  assert.match(first.headers.get('X-Robots-Tag'), /noindex/);
+  assert.equal((await open(`${key}/`)).status, 200);
+  for (const bad of ['', 'nope', '0'.repeat(32), `${key}/more`, key.slice(1)]) { const r = await open(bad); assert.equal(r.status, 404); assert.ok(!r.text.includes('sealant')); }
+  assert.equal((await open(key, 'POST')).status, 405);
+  await w.join();
+  assert.ok(w.emails('Confirmation')[0].text.includes(`Open the rider info page: `) && w.emails('Confirmation')[0].html.includes(`/gravel-social-info/${key}`));
+
+  const editor = (await w.admin('/info')).text;
+  assert.ok(editor.includes('name="base" value="0"') && editor.includes('fresh sealant') && editor.includes(`/gravel-social-info/${key}`));
+  assert.match((await w.admin('/info', { base: '0', text: STARTING_TEXT.replace(/\n/g, '\r\n') })).text, /^done=Nothing changed/);
+  assert.match((await w.admin('/info', { base: '0', text: 'PARKING\r\n\r\nPark by the <big> barn. Map: https://example.com/a?b=1&c=2.' })).text, /^done=Rider info saved/);
+  const next = await open(key);
+  assert.ok(next.text.includes('Park by the &lt;big&gt; barn. <a href="https://example.com/a?b=1&amp;c=2"') && !next.text.includes('sealant'));
+  assert.ok(next.text.includes('Last updated January 10, 2027.'));
+  await w.join(2);
+  assert.ok(w.emails('Confirmation')[1].text.includes('PARKING\n\nPark by the <big> barn. Map: https://example.com/a?b=1&c=2.\n\nYOUR ANSWERS'));
+
+  // A second person who opened the old version cannot wipe out the new one, and keeps what they typed.
+  const clash = await w.admin('/info', { base: '0', text: 'My other changes' });
+  assert.ok(clash.status === 409 && clash.text.includes('Someone saved a newer version') && clash.text.includes('My other changes') && clash.text.includes('name="base" value="0"'));
+  assert.equal((await w.admin('/info', { base: '1', text: '  ' })).status, 409);
+  assert.equal((await w.admin('/info', { base: '1', text: 'x'.repeat(20001) })).status, 409);
+  assert.match((await w.admin('/info', { base: '1', text: 'Third version' })).text, /^done=/);
+  assert.ok((await w.admin('/info')).text.includes('Earlier versions'));
+  assert.equal((await w.admin('/info', { base: '2', text: 'x' }, { origin: 'https://evil.test' })).status, 403);
+  assert.equal(w.db.raw.prepare('SELECT COUNT(*) AS n FROM rider_info').get().n, 2);
+});
+await t('rider info text turns into headings, rows, bullets, links, and buttons', async () => {
+  const kinds = blocks(STARTING_TEXT).map((b) => Object.keys(b)[0]);
+  assert.deepEqual(kinds, ['h', 'rows', 'h', 'rows', 'h', 'list', 'h', 'p', 'list', 'h', 'p', 'button', 'list', 'h', 'rows', 'h', 'list']);
+  assert.deepEqual(blocks('BRING THIS\nOne line\nsecond line\n\nNext one'), [{ h: 'BRING THIS' }, { p: ['One line', '\n', 'second line'] }, { p: ['Next one'] }]);
+  assert.deepEqual(blocks('See the files: https://a.test/x'), [{ button: 'See the files', url: 'https://a.test/x' }]);
+  assert.deepEqual(blocks('- Go to https://a.test/x, then ride. Map: https://b.test.'), [{ list: [['Go to ', { link: 'https://a.test/x', url: 'https://a.test/x' }, ', then ride. ', { link: 'Map', url: 'https://b.test' }, '.']] }]);
+  assert.deepEqual(blocks('Start by 8:15 AM on Friday.'), [{ p: ['Start by 8:15 AM on Friday.'] }]);
+  assert.deepEqual(blocks('Truckee: The lot. Map: https://a.test'), [{ rows: [['Truckee', ['The lot. ', { link: 'Map', url: 'https://a.test' }]]] }]);
+  assert.deepEqual(blocks('javascript:alert(1)'), [{ p: ['javascript:alert(1)'] }]);
 });
 await t('the exact waiver text is kept with the signature', async () => {
   const w = await world();

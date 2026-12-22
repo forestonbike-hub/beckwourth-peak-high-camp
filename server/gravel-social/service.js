@@ -3,6 +3,7 @@ import { EVENT } from '../../src/lib/gravel-social/event.js';
 import { WAIVER_TEXT } from '../../src/lib/gravel-social/waiver.js';
 import * as stripe from './stripe.js';
 import * as mail from './email.js';
+import { STARTING_TEXT } from './rider-info.js';
 
 const HOLD_MS = 31 * 60 * 1000;          // Stripe's shortest checkout is 30 minutes
 const MAX_HOLDS_PER_IP = 5;              // stops one computer from holding every spot
@@ -20,6 +21,9 @@ export class Refused extends Error {
 const sha256 = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 export const waiverHash = () => sha256(WAIVER_TEXT);
 export const getEvent = (c) => c.db.prepare('SELECT * FROM events WHERE slug=?').bind(EVENT.slug).first();
+// The newest saved rider info. id 0 is the starting text, before anyone saves a version.
+export const getInfo = async (c) => await c.db.prepare('SELECT * FROM rider_info WHERE event_slug=? ORDER BY id DESC LIMIT 1').bind(EVENT.slug).first() || { id: 0, text: STARTING_TEXT, who: '', created_at: '' };
+export const infoUrl = (c, event) => (event.info_key ? `${siteUrl(c)}/gravel-social-info/${event.info_key}` : '');
 export const getReg = (c, id) => c.db.prepare('SELECT * FROM registrations WHERE id=? AND event_slug=?').bind(String(id), EVENT.slug).first();
 export const linesOf = (event) => JSON.parse(event.lines || '[]').filter((l) => l.cents > 0);
 export const totalOf = (event) => linesOf(event).reduce((sum, l) => sum + l.cents, 0);
@@ -78,7 +82,7 @@ export async function releaseLapsed(c) {
 async function announce(c, id) {
   const [reg, event, n] = [await getReg(c, id), await getEvent(c), await counts(c)];
   const site = siteUrl(c);
-  await mail.send(c, { dedupe: `confirm:${id}`, registrationId: id, kind: 'Confirmation', to: reg.email, message: mail.confirmationEmail(reg, event, site) });
+  await mail.send(c, { dedupe: `confirm:${id}`, registrationId: id, kind: 'Confirmation', to: reg.email, message: mail.confirmationEmail(reg, event, site, { text: (await getInfo(c)).text, url: infoUrl(c, event) }) });
   await mail.send(c, { dedupe: `notice:${id}`, registrationId: id, kind: 'Notice to High Camp', to: c.env.NOTIFY_EMAIL, message: mail.newRiderNotice(reg, n.taken, event.capacity, site) });
 }
 export const siteUrl = (c) => String(c.env.SITE_URL || c.origin || 'https://beckwourthpeakhighcamp.com').replace(/\/$/, '');

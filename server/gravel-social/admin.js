@@ -1,6 +1,7 @@
 // The private dashboard at /gravel-social-admin/. Every request passes the sign-in check first.
 import { signedInEmail } from './access.js';
-import { validEmail, phone } from './validate.js';
+import { validEmail } from './validate.js';
+import { tidy } from './rider-info.js';
 import { deliver } from './email.js';
 import * as svc from './service.js';
 import * as pages from './admin-pages.js';
@@ -51,18 +52,29 @@ async function act(c, who, parts, form) {
     const capacity = Number(form.get('capacity'));
     const open = form.get('open') === '1' ? 1 : 0;
     const facebook = text(form.get('facebook'), 300);
-    const rideInput = text(form.get('ridePhone'), 40);
-    const ridePhone = phone(rideInput);
     if (!Number.isInteger(capacity) || capacity < 0 || capacity > 500) throw new svc.Refused('Enter a spot limit from 0 to 500.');
     if (open && lines.reduce((s, l) => s + l.cents, 0) < 100) throw new svc.Refused('Set the price before you open registration.');
     if (facebook && !/^https:\/\/(www\.|m\.)?facebook\.com\//.test(facebook)) throw new svc.Refused('The Facebook link must start with https://www.facebook.com/');
-    if (rideInput && !ridePhone) throw new svc.Refused('Enter the ride help phone number with its area code.');
     const before = await svc.getEvent(c);
     await c.db.batch([
-      c.db.prepare('UPDATE events SET capacity=?, open=?, lines=?, facebook_url=?, ride_phone=? WHERE slug=?').bind(capacity, open, JSON.stringify(lines), facebook, ridePhone || '', EVENT.slug),
+      c.db.prepare('UPDATE events SET capacity=?, open=?, lines=?, facebook_url=? WHERE slug=?').bind(capacity, open, JSON.stringify(lines), facebook, EVENT.slug),
       svc.log(c, who, null, `Settings: ${capacity} spots, price $${(lines.reduce((s, l) => s + l.cents, 0) / 100).toFixed(2)}, registration ${open ? 'open' : 'closed'}`),
     ]);
     return ['/settings', before.open === open ? 'Settings saved.' : `Settings saved. Registration is ${open ? 'open' : 'closed'}.`];
+  }
+
+  if (area === 'info') {
+    const body = tidy(form.get('text'));
+    if (!body) throw new svc.Refused('The rider info is empty, so nothing was saved.');
+    if (body.length > 20000) throw new svc.Refused('The rider info is too long. Keep it under 20,000 characters.');
+    const now = await svc.getInfo(c);
+    if (body === now.text) return ['/info', 'Nothing changed.'];
+    // Saves only when nobody else saved since this person opened the editor.
+    const r = await c.db.prepare('INSERT INTO rider_info (event_slug, text, who, created_at) SELECT ?,?,?,? WHERE (SELECT COALESCE(MAX(id), 0) FROM rider_info WHERE event_slug=?) = ?')
+      .bind(EVENT.slug, body, who, c.iso(), EVENT.slug, Number(form.get('base'))).run();
+    if (r.meta.changes !== 1) throw new svc.Refused('Someone saved a newer version while you were editing, so yours was not saved. Copy your changes from the box, open Rider info again, and add them there.');
+    await svc.log(c, who, null, 'Updated the rider info').run();
+    return ['/info', 'Rider info saved. The page shows it now, and new confirmation emails include it.'];
   }
 
   if (area !== 'rider') throw new svc.Refused('Not found.', 404);
@@ -110,6 +122,11 @@ async function act(c, who, parts, form) {
   throw new svc.Refused('Not found.', 404);
 }
 
+async function infoEditor(c, who, flash, form) {
+  const versions = (await c.db.prepare('SELECT * FROM rider_info WHERE event_slug=? ORDER BY id DESC LIMIT 11').bind(EVENT.slug).all()).results;
+  return pages.info({ who, flash, info: await svc.getInfo(c), versions: versions.slice(1), url: svc.infoUrl(c, await svc.getEvent(c)), draft: form && { text: String(form.get('text') ?? ''), base: Number(form.get('base')) || 0 } });
+}
+
 export async function handleAdmin(request, c) {
   const url = new URL(request.url);
   c.origin = url.origin;
@@ -122,10 +139,13 @@ export async function handleAdmin(request, c) {
     // Only our own forms may change anything.
     if (request.headers.get('Origin') !== url.origin) return html(pages.message('This request came from another website.', who), 403);
     const back = parts[0] === 'rider' ? `/rider/${parts[1]}` : parts[0] === 'settings' ? '/settings' : '/';
+    const form = await request.formData();
     try {
-      const [path, done] = await act(c, who, parts, await request.formData());
+      const [path, done] = await act(c, who, parts, form);
       return go(path, done);
     } catch (e) {
+      // Show the editor again with what the person typed, so a problem never loses their work.
+      if (e instanceof svc.Refused && parts[0] === 'info') return html(await infoEditor(c, who, { problem: e.message }, form), 409);
       if (e instanceof svc.Refused) return go(back, e.message, true);
       console.error('gravel-social admin', parts[0], parts[2], e.name, String(e.message).slice(0, 200));
       return go(back, 'Something went wrong. Reload the page to see what was saved before you try again.', true);
@@ -145,6 +165,7 @@ export async function handleAdmin(request, c) {
   if (parts[0] === 'riders.csv') {
     return new Response(pages.csv(await all()), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="${EVENT.slug}-riders-${c.iso().slice(0, 10)}.csv"` } });
   }
+  if (parts[0] === 'info') return html(await infoEditor(c, who, flash));
   if (parts[0] === 'settings') return html(pages.settings({ who, flash, event, counts: await svc.counts(c), site: svc.siteUrl(c) }));
   if (parts[0] === 'rider' && parts[1]) {
     const reg = await svc.getReg(c, parts[1]);

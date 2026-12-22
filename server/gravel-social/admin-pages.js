@@ -54,7 +54,7 @@ td.n{text-align:right;font-weight:700;padding-right:0;font-variant-numeric:tabul
 .tabs a.on{background:#1C1C1C;border-color:#1C1C1C;color:#fff}
 label{display:block;font-weight:700;margin:12px 0 4px}
 label.check{font-weight:400;display:flex;gap:9px;align-items:flex-start}label.check input{width:18px;height:18px;margin-top:3px;flex:none}
-input[type=text],input[type=email],input[type=number],input[type=search],input[type=url],input[type=tel],textarea{width:100%;font:inherit;padding:10px 11px;border:1px solid #8c8a84;background:#fff;color:#1C1C1C}
+input[type=text],input[type=email],input[type=number],input[type=search],input[type=url],textarea{width:100%;font:inherit;padding:10px 11px;border:1px solid #8c8a84;background:#fff;color:#1C1C1C}
 input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #0E75D8;outline-offset:2px}
 button,.button{display:inline-block;font:700 16px/1.2 Lato,sans-serif;background:#0b62b6;color:#fff;border:0;padding:12px 18px;margin:14px 8px 0 0;cursor:pointer;text-decoration:none}
 button:hover,.button:hover{background:#084d90}
@@ -72,7 +72,7 @@ pre{white-space:pre-wrap;font:15px/1.6 Lato,sans-serif;margin:0}
 function page(title, body, { who, flash, on } = {}) {
   const nav = (href, label, key) => `<a href="${BASE}${href}"${on === key ? ' class="on" aria-current="page"' : ''}>${label}</a>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} | Gravel Social</title><link rel="icon" href="/images/logos/favicon.png"><style>${CSS}</style></head><body>
-<header><div><b>Gravel Social 2027</b>${who ? `<nav style="display:flex;gap:20px">${nav('/', 'Riders', 'riders')}${nav('/settings', 'Settings', 'settings')}</nav><small>${esc(who)}</small>` : ''}</div></header>
+<header><div><b>Gravel Social 2027</b>${who ? `<nav style="display:flex;gap:20px">${nav('/', 'Riders', 'riders')}${nav('/info', 'Rider info', 'info')}${nav('/settings', 'Settings', 'settings')}</nav><small>${esc(who)}</small>` : ''}</div></header>
 <main>${flash?.done ? `<p class="flash done" role="status">${esc(flash.done)}</p>` : ''}${flash?.problem ? `<p class="flash problem" role="alert">${esc(flash.problem)}</p>` : ''}${body}</main></body></html>`;
 }
 
@@ -182,11 +182,25 @@ export function settings({ who, flash, event, counts, site }) {
 <h2 style="margin-top:26px">Price</h2><p>Each line shows on the payment form and the receipt. The rider pays the total${total ? `, now ${money(total)}` : ''}. A new price applies to riders who start after you save it.</p>
 <div class="row"><b>Name</b><b>Amount</b></div>
 ${rows.map((l, i) => `<div class="row"><input type="text" name="label" value="${esc(l.label)}" maxlength="80" aria-label="Line ${i + 1} name"><input type="text" inputmode="decimal" name="amount" value="${l.cents ? (l.cents / 100).toFixed(2) : ''}" aria-label="Line ${i + 1} amount"></div>`).join('')}
-<label for="fb">Facebook group link (optional, goes in the confirmation email)</label><input id="fb" type="url" name="facebook" value="${esc(event.facebook_url)}">
-<label for="rp">Phone for help on a ride (optional, goes in the confirmation email)</label><input id="rp" type="tel" name="ridePhone" value="${esc(event.ride_phone)}" maxlength="40">
-<p class="muted">Riders call this number for a mechanical problem they cannot fix. If it is blank, the email tells them to text ${EVENT.phone}.</p>
+<label for="fb">Facebook group link (optional, goes in the confirmation email and on the rider info page)</label><input id="fb" type="url" name="facebook" value="${esc(event.facebook_url)}">
 <button>Save settings</button></form></div>
 <p class="muted">Registration page: <a href="${esc(site)}${EVENT.registerPage}">${esc(site)}${EVENT.registerPage}</a></p>`, { who, flash, on: 'settings' });
+}
+
+export function info({ who, flash, info: now, versions, url, draft }) {
+  return page('Rider info', `<h1>Rider info</h1><div class="split"><div class="card"><form method="post" action="${BASE}/info">
+<input type="hidden" name="base" value="${draft ? draft.base : now.id}">
+<label for="ri" style="margin-top:0">What riders need to know</label>
+<textarea id="ri" name="text" rows="32" maxlength="20000" required>\n${esc(draft ? draft.text : now.text)}</textarea>
+<button>Save rider info</button></form></div>
+<div><div class="card"><h2>Where this shows</h2><p>Saving updates the rider info page right away. New confirmation emails include the same text. Emails that already went out do not change, but they link to the page.</p>
+${url ? `<p class="link">${esc(url)}</p><a class="button" style="margin-top:0" href="${esc(url)}" target="_blank" rel="noopener">See the page</a><p class="muted" style="margin:14px 0 0">Riders do not sign in. Anyone who has this link can read the page.</p>` : '<p>The page has no link yet.</p>'}
+<p class="muted">${now.created_at ? `Last saved ${when(now.created_at)} by ${esc(now.who)}.` : 'Nobody has saved a change yet. This is the starting text.'}</p></div>
+<div class="card"><h2>How to format it</h2><table>
+<tr><th>Heading</th><td>PARKING</td></tr><tr><th>Bullet</th><td>- Rain jacket</td></tr><tr><th>Labeled row</th><td>Truckee: The parking lot</td></tr>
+<tr><th>Link</th><td style="overflow-wrap:anywhere">Map: https://example.com</td></tr><tr><th>Button</th><td>A link like the one above, alone on its line</td></tr></table>
+<p class="muted">Type a heading in capital letters. Leave a blank line between paragraphs.</p></div>
+${versions.length ? `<div class="card"><h2>Earlier versions</h2>${versions.map((v) => `<details><summary>${when(v.created_at)}, ${esc(v.who)}</summary><pre style="margin-top:10px;overflow-wrap:anywhere">${esc(v.text)}</pre></details>`).join('')}</div>` : ''}</div></div>`, { who, flash, on: 'info' });
 }
 
 export function waiver({ reg, waiver: w }) {
