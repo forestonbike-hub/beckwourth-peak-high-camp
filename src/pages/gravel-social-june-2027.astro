@@ -12,16 +12,16 @@ const days = [
     label: 'Friday, June 11',
     title: 'Truckee to High Camp',
     miles: '44, 66, or 77 miles',
-    desc: 'Drop your bag at the Lift Co-Working parking lot and choose your distance. All routes converge at High Camp, where you\'ll pitch your tent (or check into your cabin or yurt), enjoy an Alibi Ale Works happy hour, a catered dinner from Cuccia\'s in Graeagle, trivia, and a campfire with your fellow riders.',
-    food: 'Dinner: Cuccia\'s — pasta, ravioli, Caesar salad. Happy hour sponsored by Alibi Ale Works.',
+    desc: 'Drop your bag at the Lift Co-Working parking lot and choose your distance. All routes converge at High Camp, where you\'ll pitch your tent (or check into your cabin or yurt), enjoy happy hour, a catered dinner, trivia, and a campfire with your fellow riders.',
+    food: 'Planned dinner: pasta, ravioli, and Caesar salad, with a vegetarian option.',
   },
   {
     day: 'Day 2',
     label: 'Saturday, June 12',
     title: 'Sierra Buttes Loop',
     miles: '50 or 57 miles',
-    desc: 'Start with coffee and a grab-and-go breakfast, then ride a scenic loop up to the Sierra Buttes. Top out at Gold Lake (great for a swim) or push on to Mills Peak Lookout for some of the best views in the Lost Sierra. Grab lunch in Graeagle or the Brewing Lair in Blairsden. Back at camp: happy hour, a catered dinner from Sierra Smokeshow, disc golf, trivia, and a campfire.',
-    food: 'Dinner: Sierra Smokeshow — BBQ, smoked portobello, potato salad, cornbread. Happy hour sponsored by Alibi Ale Works.',
+    desc: 'Start with coffee and a grab-and-go breakfast, then ride a scenic loop up to the Sierra Buttes. Top out at Gold Lake (great for a swim) or push on to Mills Peak Lookout for some of the best views in the Lost Sierra. Grab lunch in Graeagle or the Brewing Lair in Blairsden. Back at camp: happy hour, a catered dinner, disc golf, trivia, and a campfire.',
+    food: 'Planned dinner: BBQ, salmon, potato salad, and cornbread, with a vegetarian option.',
   },
   {
     day: 'Day 3',
@@ -59,7 +59,7 @@ const faqs = [
 
 <Layout
   title="High Camp Gravel Social | June 11–13, 2027 | Lost Sierra"
-  description="Three days of gravel riding in the Lost Sierra, based at Beckwourth Peak High Camp. Bag shuttle, catered meals, Alibi beer, hot showers, and campfires. June 11–13, 2027."
+  description="Three days of gravel riding in the Lost Sierra, based at Beckwourth Peak High Camp. Bag shuttle, catered meals, happy hours, hot showers, and campfires. June 11–13, 2027."
   ogImage="/images/events/gravel-social-riders-lost-sierra-forest-road.jpg"
 >
   <Nav />
@@ -115,7 +115,7 @@ const faqs = [
             It's three days of beautiful gravel routes — from Truckee up to Beckwourth Peak, through the Sierra Buttes, and back. You stay at High Camp, an off-grid glamping property on 65 acres with hot showers, modern bathrooms, and views in every direction.
           </p>
           <p class="font-sans text-lg text-charcoal/80 leading-relaxed mb-4">
-            The rides are unsupported — we only suggest the routes. That said, they tend to be social, and the evenings are relaxing and restorative. Expect catered dinners, grab-and-go breakfasts, Alibi Ale Works happy hours, campfires, and a disc golf course to keep you busy between rides.
+            The rides are unsupported — we only suggest the routes. That said, they tend to be social, and the evenings are relaxing and restorative. Expect catered dinners, grab-and-go breakfasts, happy hours, campfires, and a disc golf course to keep you busy between rides.
           </p>
           <p class="font-sans text-lg text-charcoal/80 leading-relaxed mb-8">
             Routes are 60% gravel / 40% pavement with some non-technical singletrack. Designed for both seasoned and newer riders who enjoy beautiful scenery and good company over a podium finish.
@@ -201,9 +201,9 @@ const faqs = [
           <ul class="space-y-3 font-sans text-charcoal/80">
             {[
               'Hot showers in the shared bathhouse',
-              'Catered dinners by Cuccia\'s (Friday) and Sierra Smokeshow (Saturday)',
+              'Catered dinners on Friday and Saturday, with vegetarian options',
               'Grab-and-go breakfasts and ride snacks daily',
-              'Happy hours sponsored by Alibi Ale Works',
+              'Happy hours on Friday and Saturday',
               'Campfires every night',
               '20-basket disc golf course',
               'Bag shuttle Truckee ↔ High Camp',
@@ -314,7 +314,8 @@ const faqs = [
         <!-- Meals FAQ — structured content -->
         <div class="py-7">
           <h3 class="font-heading text-lg font-bold uppercase tracking-wide text-charcoal mb-3">What meals are included?</h3>
-          <p class="font-sans text-charcoal/75 leading-relaxed mb-6">Dinners and breakfasts are catered by local restaurants. For snacks on the ride, we'll have PB&J, fruit, and chips — and there are optional lunch stops in towns along each route. Alibi Ale Works sponsors the Friday and Saturday happy hours.</p>
+          <p class="font-sans text-charcoal/75 leading-relaxed mb-4">Dinner on Friday and Saturday, and breakfast on Saturday and Sunday. For snacks on the ride, we'll have PB&J, fruit, and chips, and there are optional lunch stops in towns along each route. We also host happy hour on Friday and Saturday.</p>
+          <p class="font-sans text-charcoal/75 leading-relaxed mb-6 border-l-4 border-gold pl-4"><span class="font-bold text-charcoal">This is our planned menu, with a vegetarian option at every meal.</span> We hope to bring back our 2026 caterers: Cuccia's in Graeagle for Friday dinner and Sierra Smokeshow in Blairsden for Saturday dinner. We reserve the right to change the dishes, drinks, caterers, and sponsors.</p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <p class="font-heading text-sm font-bold uppercase tracking-wide text-charcoal mb-3 border-b border-charcoal/10 pb-2">Breakfasts (Both Days)</p>
@@ -322,26 +323,26 @@ const faqs = [
                 <li>Coffee & hot water for tea</li>
                 <li>Breakfast bagel or burrito (egg, ham, cheese, bacon)</li>
                 <li>Fruit</li>
-                <li class="text-charcoal/50 italic">Vegetarian option: oatmeal with dried fruit</li>
+                <li><span class="font-bold">Vegetarian:</span> oatmeal with dried fruit</li>
               </ul>
             </div>
             <div>
-              <p class="font-heading text-sm font-bold uppercase tracking-wide text-charcoal mb-3 border-b border-charcoal/10 pb-2">Friday Dinner — Cuccia's, Graeagle</p>
+              <p class="font-heading text-sm font-bold uppercase tracking-wide text-charcoal mb-3 border-b border-charcoal/10 pb-2">Friday Dinner</p>
               <ul class="space-y-1 font-sans text-sm text-charcoal/70">
                 <li>Pasta with pesto and grilled chicken</li>
                 <li>Meat ravioli with marinara</li>
-                <li class="text-charcoal/50 italic">Vegetarian: sacchetti with Alfredo sauce (mushroom-filled pasta)</li>
+                <li><span class="font-bold">Vegetarian:</span> sacchetti with Alfredo sauce (mushroom-filled pasta)</li>
                 <li>Classic Caesar & spinach salad</li>
                 <li>Garlic bread</li>
                 <li>Tiramisu or cheesecake</li>
               </ul>
             </div>
             <div>
-              <p class="font-heading text-sm font-bold uppercase tracking-wide text-charcoal mb-3 border-b border-charcoal/10 pb-2">Saturday Dinner — Sierra Smokeshow, Blairsden</p>
+              <p class="font-heading text-sm font-bold uppercase tracking-wide text-charcoal mb-3 border-b border-charcoal/10 pb-2">Saturday Dinner</p>
               <ul class="space-y-1 font-sans text-sm text-charcoal/70">
                 <li>Grilled tri tip</li>
                 <li>Cedar plank salmon</li>
-                <li class="text-charcoal/50 italic">Vegetarian: smoked portobello mushrooms</li>
+                <li><span class="font-bold">Vegetarian:</span> smoked portobello mushrooms</li>
                 <li>Seasonal salad</li>
                 <li>Potato salad & cornbread</li>
                 <li>Banana cake</li>
@@ -360,8 +361,8 @@ const faqs = [
       <p class="text-charcoal/50 font-sans text-xs uppercase tracking-widest mb-8">Event Sponsors</p>
       <div class="flex flex-wrap items-center justify-center gap-12">
         <div>
-          <p class="text-charcoal/40 font-sans text-xs uppercase tracking-widest mb-4">Happy Hour Sponsor</p>
-          <img src="/images/events/alibi-ale-works-sponsor-logo.png" alt="Alibi Ale Works — Happy Hour Sponsor of the High Camp Gravel Social" class="h-20 w-auto mx-auto opacity-80" />
+          <p class="text-charcoal/40 font-sans text-xs uppercase tracking-widest mb-4">2026 Happy Hour Sponsor</p>
+          <img src="/images/events/alibi-ale-works-sponsor-logo.png" alt="Alibi Ale Works, happy hour sponsor of the 2026 High Camp Gravel Social" class="h-20 w-auto mx-auto opacity-80" />
         </div>
         <div>
           <p class="text-charcoal/40 font-sans text-xs uppercase tracking-widest mb-4">Parking Sponsor</p>

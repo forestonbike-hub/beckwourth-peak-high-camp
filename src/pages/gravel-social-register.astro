@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { createHash } from 'node:crypto';
-import { EVENT, QUESTIONS, CHECKLIST, OTHER_FOOD } from '../lib/gravel-social/event.js';
+import { EVENT, QUESTIONS, CHECKLIST, MENU_NOTE, OTHER_FOOD } from '../lib/gravel-social/event.js';
 import { WAIVER, WAIVER_TEXT, WAIVER_AGREE } from '../lib/gravel-social/waiver.js';
 
 // The rider's form. Questions and checklist: src/lib/gravel-social/event.js. Server: server/gravel-social/.
@@ -121,7 +121,8 @@ const emergency = [
         <!-- 2. RIDE AND MEALS -->
         <div data-step="1" hidden>
           <h2 class={`${heading} !mb-8`} tabindex="-1">Your ride and meals</h2>
-          {[...plans, ...meals].map((q) => (
+          {[...plans, ...meals].map((q) => (<>
+            {q === meals[0] && <p class="font-sans text-charcoal/80 mb-8 border-l-4 border-gold pl-4">{MENU_NOTE}</p>}
             <fieldset class="mb-10" aria-describedby={`${q.id}-error`}>
               <legend class={legend}>{q.label}</legend>
               {q.hint && <p class="font-sans text-charcoal/80">{q.hint}</p>}
@@ -145,7 +146,7 @@ const emergency = [
               ))}
               <p id={`${q.id}-error`} data-error={q.id} class={error}></p>
             </fieldset>
-          ))}
+          </>))}
           <p class="font-sans text-charcoal/80 mb-10">{OTHER_FOOD}</p>
           <div class="mb-10">
             <label for="comments" class={label}>Is there anything else you'd like to share with us? <span class="font-normal">(Optional)</span></label>

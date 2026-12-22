@@ -62,7 +62,7 @@ export const QUESTIONS = [
   },
   {
     id: 'friday', count: true, meal: true, short: 'Friday dinner',
-    label: 'Friday dinner from Cuccia\'s',
+    label: 'Friday dinner',
     hint: 'Served with Caesar and spinach salads, garlic bread, and dessert.',
     options: [
       { value: MEAT, label: 'Meat', note: 'Pasta with pesto and grilled chicken, and meat ravioli' },
@@ -72,7 +72,7 @@ export const QUESTIONS = [
   },
   {
     id: 'saturdayDinner', count: true, meal: true, short: 'Saturday dinner',
-    label: 'Saturday dinner from Sierra Smokeshow',
+    label: 'Saturday dinner',
     hint: 'Served with potato salad, seasonal salad, cornbread, and banana cake.',
     options: [
       { value: MEAT, label: 'Meat and fish', note: 'Grilled tri-tip and cedar plank salmon' },
@@ -82,7 +82,10 @@ export const QUESTIONS = [
   },
 ];
 
-export const OTHER_FOOD = 'We also provide ride snacks on Saturday and Sunday (PB&J sandwiches, chips, and fruit), water, bubbly water, soda, coffee, tea, beer, and NA beer.';
+// The caterers and the happy hour sponsor are not confirmed for 2027 (Forest, December 22, 2026). The event page
+// (gravel-social-june-2027.astro) gives the same menu and a longer version of this note.
+export const MENU_NOTE = 'This is our planned menu. We reserve the right to change the dishes, drinks, and caterers.';
+export const OTHER_FOOD = 'We also plan to serve ride snacks on Saturday and Sunday (PB&J sandwiches, chips, and fruit), water, bubbly water, soda, coffee, tea, beer, and NA beer.';
 
 export const CANCEL_POLICY = 'If I cancel by April 30, 2027, I get 90% of my payment back. After April 30, 2027, I get no refund. I can transfer my entry to another rider, who must register and sign the waiver.';
 // The same policy, written to the rider, for the confirmation email.
@@ -93,7 +96,7 @@ export const CHECKLIST = [
   { id: 'included', text: 'My entry includes two nights of tent camping (June 11 and 12), two dinners, two breakfasts, ride snacks, and a shuttle for one bag to and from High Camp. It does not include any support while I am riding.' },
   { id: 'bag', text: `I must drop my bag with the shuttle ${BAG_DROP}.` },
   { id: 'pickup', text: `I must pick up my bag from the shuttle ${BAG_PICKUP}.` },
-  { id: 'food', text: 'The meals, snacks, and drinks listed on this page are the only food provided.' },
+  { id: 'food', text: 'The meals, snacks, and drinks listed on this page are the only food provided. High Camp may change the dishes, drinks, and caterers.' },
   { id: 'cancel', text: CANCEL_POLICY },
 ];
 

@@ -10,7 +10,7 @@ import { handleInfo } from '../info-page.js';
 import { blocks, STARTING_TEXT } from '../rider-info.js';
 import * as svc from '../service.js';
 import { check, phone } from '../validate.js';
-import { BAG_PICKUP_PLACE, CHECKLIST } from '../../../src/lib/gravel-social/event.js';
+import { BAG_PICKUP_PLACE, CHECKLIST, MENU_NOTE, QUESTIONS } from '../../../src/lib/gravel-social/event.js';
 
 const SITE = 'https://highcamp.test';
 const SECRET = 'whsec_test';
@@ -100,6 +100,15 @@ await t('every checklist box is required, including the Sunday bag pickup', asyn
     assert.deepEqual(Object.keys(check(f).errors), [`check-${id}`]);
   }
   assert.equal(CHECKLIST.length, 5);
+});
+await t('no page promises a caterer or sponsor that is not confirmed for 2027', async () => {
+  const read = (f) => readFileSync(new URL(`../../../src/pages/${f}.astro`, import.meta.url), 'utf8');
+  const page = read('gravel-social-june-2027');
+  assert.ok(page.includes('We hope to bring back our 2026 caterers: Cuccia') && page.includes('We reserve the right to change the dishes, drinks, caterers, and sponsors.'));
+  for (const name of ['Cuccia', 'Smokeshow', 'Alibi']) assert.equal(page.split(name).length, 2, name);
+  assert.ok(page.includes('2026 Happy Hour Sponsor'));
+  assert.ok(!/Cuccia|Smokeshow|Alibi/.test(JSON.stringify([QUESTIONS, CHECKLIST, MENU_NOTE]) + read('gravel-social-register')));
+  assert.ok(read('gravel-social-register').includes('{MENU_NOTE}') && CHECKLIST.find((c) => c.id === 'food').text.includes('High Camp may change'));
 });
 await t('the emails give the bag pickup time and place and the short meal answer', async () => {
   const w = await world();
