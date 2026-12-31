@@ -146,6 +146,7 @@ await t('the riders\' help number comes from the HELP_PHONE setting, and the cod
   }
   const key = w.db.raw.prepare('SELECT info_key FROM events').get().info_key;
   const page = await (await handleInfo(new Request(`${SITE}/gravel-social-info/${key}`), w.ctx())).text();
+  assert.match(page, /<body><!--email_off-->[\s\S]*<!--\/email_off--><\/body>/);
   assert.equal(page.replaceAll('&#39;', "'").split('530-555-0142 (Pat\'s cell phone)').length, 3);
   assert.ok(!page.includes('{help phone}'));
 });
@@ -623,6 +624,11 @@ await t('the dashboard is closed to everyone without a valid sign-in', async () 
   assert.equal(w.env.DEV_ADMIN_EMAIL, 'forest@example.com');
   const off = await world({ env: { ACCESS_TEAM_DOMAIN: '', ACCESS_AUD: '' } });
   assert.equal((await off.admin('/', null, { host: SITE })).status, 403);
+});
+await t('Cloudflare is told not to hide email addresses on the dashboard', async () => {
+  const w = await world();
+  const { id } = await w.join();
+  for (const p of ['/', `/rider/${id}`, `/rider/${id}/waiver`, '/game', '/settings']) assert.match((await w.admin(p)).text, /<body><!--email_off-->[\s\S]*<!--\/email_off--><\/body>/, p);
 });
 await t('another website cannot press the dashboard\'s buttons', async () => {
   const w = await world();
