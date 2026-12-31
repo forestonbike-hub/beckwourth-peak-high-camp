@@ -155,7 +155,7 @@ export async function handleAdmin(request, c) {
 
   const flash = { done: url.searchParams.get('done'), problem: url.searchParams.get('problem') };
   const event = await svc.getEvent(c);
-  const all = async () => (await c.db.prepare('SELECT * FROM registrations WHERE event_slug=? ORDER BY COALESCE(confirmed_at, created_at) DESC').bind(EVENT.slug).all()).results;
+  const all = async () => (await c.db.prepare("SELECT r.*, COALESCE(g.text, '') AS game_text FROM registrations r LEFT JOIN game_answers g ON g.registration_id=r.id WHERE r.event_slug=? ORDER BY COALESCE(r.confirmed_at, r.created_at) DESC").bind(EVENT.slug).all()).results;
 
   if (!parts.length) {
     await svc.releaseLapsed(c);
@@ -166,6 +166,7 @@ export async function handleAdmin(request, c) {
     return new Response(pages.csv(await all()), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="${EVENT.slug}-riders-${c.iso().slice(0, 10)}.csv"` } });
   }
   if (parts[0] === 'info') return html(await infoEditor(c, who, flash));
+  if (parts[0] === 'game') return html(pages.game({ who, flash, regs: await all() }));
   if (parts[0] === 'settings') return html(pages.settings({ who, flash, event, counts: await svc.counts(c), site: svc.siteUrl(c) }));
   if (parts[0] === 'rider' && parts[1]) {
     const reg = await svc.getReg(c, parts[1]);
@@ -177,7 +178,7 @@ export async function handleAdmin(request, c) {
     const invite = await svc.inviteFor(c, reg.id);
     return html(pages.rider({
       who, flash, event, reg, invite, inviteUrl: invite && svc.inviteUrl(c, invite.token), suggested: svc.policyRefund(c, event, reg),
-      deadlinePassed: c.iso() >= event.refund_until,
+      deadlinePassed: c.iso() >= event.refund_until, gameText: await svc.getGameText(c, reg.id), gameUrl: svc.gameUrl(c, reg.id),
       emails: (await c.db.prepare('SELECT * FROM emails WHERE registration_id=? ORDER BY created_at DESC').bind(reg.id).all()).results,
       history: (await c.db.prepare('SELECT * FROM history WHERE registration_id=? ORDER BY id DESC').bind(reg.id).all()).results,
       next: reg.transferred_to && await svc.getReg(c, reg.transferred_to),

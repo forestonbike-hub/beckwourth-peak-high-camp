@@ -1,5 +1,5 @@
 // The dashboard's screens. Plain HTML from the server, with no scripts.
-import { EVENT, QUESTIONS, answerLabel, money } from '../../src/lib/gravel-social/event.js';
+import { EVENT, GAME, QUESTIONS, answerLabel, money } from '../../src/lib/gravel-social/event.js';
 import { esc, answersOf, answerText } from './email.js';
 
 const BASE = '/gravel-social-admin';
@@ -72,7 +72,7 @@ pre{white-space:pre-wrap;font:15px/1.6 Lato,sans-serif;margin:0}
 function page(title, body, { who, flash, on } = {}) {
   const nav = (href, label, key) => `<a href="${BASE}${href}"${on === key ? ' class="on" aria-current="page"' : ''}>${label}</a>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} | Gravel Social</title><link rel="icon" href="/images/logos/favicon.png"><style>${CSS}</style></head><body>
-<header><div><b>Gravel Social 2027</b>${who ? `<nav style="display:flex;gap:20px">${nav('/', 'Riders', 'riders')}${nav('/info', 'Rider info', 'info')}${nav('/settings', 'Settings', 'settings')}</nav><small>${esc(who)}</small>` : ''}</div></header>
+<header><div><b>Gravel Social 2027</b>${who ? `<nav style="display:flex;gap:20px">${nav('/', 'Riders', 'riders')}${nav('/game', 'Game answers', 'game')}${nav('/info', 'Rider info', 'info')}${nav('/settings', 'Settings', 'settings')}</nav><small>${esc(who)}</small>` : ''}</div></header>
 <main>${flash?.done ? `<p class="flash done" role="status">${esc(flash.done)}</p>` : ''}${flash?.problem ? `<p class="flash problem" role="alert">${esc(flash.problem)}</p>` : ''}${body}</main></body></html>`;
 }
 
@@ -129,7 +129,7 @@ ${list.length ? `<div class="scroll"><table><tr><th>Rider</th><th>Status</th><th
 <form method="post" action="${BASE}/add"><label for="an">Name</label><input id="an" type="text" name="name" required maxlength="120"><label for="ae">Email</label><input id="ae" type="email" name="email" required><label for="at">Your private note (optional)</label><input id="at" type="text" name="note" maxlength="500"><button>Save the spot and send the link</button></form></div>`, { who, flash, on: 'riders' });
 }
 
-export function rider({ who, flash, event, reg, invite, inviteUrl, suggested, deadlinePassed, emails, history, next }) {
+export function rider({ who, flash, event, reg, invite, inviteUrl, suggested, deadlinePassed, gameText, gameUrl, emails, history, next }) {
   const post = (action, inner) => `<form method="post" action="${BASE}/rider/${reg.id}/${action}">${inner}</form>`;
   const left = reg.amount_cents - reg.refunded_cents;
   const facts = [
@@ -159,6 +159,7 @@ ${left > 0 && reg.payment_intent ? `<details><summary>Refund and keep the spot</
 <h1>${esc(nameOf(reg) || reg.email)}</h1><p>${badge(reg.status)}</p>
 <div class="split"><div>
 <div class="card"><h2>Answers</h2><table>${facts.map(([k, v]) => `<tr><th style="width:38%">${k}</th><td style="overflow-wrap:anywhere">${v}</td></tr>`).join('')}</table></div>
+${gameText || reg.status === 'confirmed' ? `<div class="card"><h2>Game answer</h2><p class="muted">${esc(GAME.question)}</p>${gameText ? `<p>${esc(gameText).replace(/\n/g, '<br>')}</p>` : `<p>No answer yet. You can text ${esc(reg.first_name)} this private link:</p><div class="link">${esc(gameUrl)}</div>`}</div>` : ''}
 <div class="card"><h2>Waiver</h2>${reg.signed_at ? `<p>Signed "${esc(reg.signature)}" on ${when(reg.signed_at)} (Pacific)${reg.ip ? ` from ${esc(reg.ip)}` : ''}.</p><a class="button plain" href="${BASE}/rider/${reg.id}/waiver">See the signed waiver</a>` : '<p>Not signed yet.</p>'}</div>
 <div class="card"><h2>Emails</h2>${emails.length ? emails.map((m) => `<details><summary>${esc(m.kind)} <span class="muted">${mailState[m.status]}${m.status === 'sent' ? ` ${when(m.sent_at)}` : ''}</span></summary>${m.error ? `<p class="alert">${esc(m.error)}</p>` : ''}<p class="muted">To ${esc(m.recipient)}<br>Subject: ${esc(m.subject)}</p><pre>${esc(m.text)}</pre>${m.status === 'sent' ? '' : post('resend', `<input type="hidden" name="email" value="${m.id}"><button class="plain">Send it</button>`)}</details>`).join('') : '<p class="muted">None yet.</p>'}</div>
 </div><div>
@@ -167,6 +168,17 @@ ${left > 0 && reg.payment_intent ? `<details><summary>Refund and keep the spot</
 <div class="card"><h2>Your private note</h2>${post('note', `<textarea name="note" rows="3" maxlength="2000" aria-label="Private note">${esc(reg.note)}</textarea><button class="plain">Save note</button>`)}</div>
 <div class="card"><h2>History</h2><table>${history.map((h) => `<tr><td>${esc(h.what)}<br><span class="muted">${when(h.at)}, ${esc(h.who)}</span></td></tr>`).join('') || '<tr><td class="muted">Nothing yet.</td></tr>'}</table></div>
 </div></div>`, { who, flash, on: 'riders' });
+}
+
+// What riders said, in one place, for whoever makes the weekend's game.
+export function game({ who, flash, regs }) {
+  const inn = regs.filter((r) => r.status === 'confirmed');
+  const link = (r) => `<a href="${BASE}/rider/${r.id}">${esc(nameOf(r))}</a>`;
+  const [yes, no] = [inn.filter((r) => r.game_text), inn.filter((r) => !r.game_text)];
+  return page('Game answers', `<h1>Game answers</h1><div class="card"><p>We ask every rider this question after they register: <b>${esc(GAME.question)}</b></p><p>${yes.length} of ${inn.length} registered riders have answered.</p>
+${yes.length ? `<table><tr><th style="width:25%">Rider</th><th>Answer</th></tr>${yes.map((r) => `<tr><td>${link(r)}</td><td style="overflow-wrap:anywhere">${esc(r.game_text).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>` : ''}
+<a class="button plain" href="${BASE}/riders.csv">Download spreadsheet</a></div>
+${no.length ? `<div class="card"><h2>No answer yet</h2><p>Open a rider to get their private link to the question.</p><p>${no.map(link).join(', ')}</p></div>` : ''}`, { who, flash, on: 'game' });
 }
 
 export function settings({ who, flash, event, counts, site }) {
@@ -212,7 +224,7 @@ export function csv(regs) {
   // A leading apostrophe stops a spreadsheet from running a typed answer as a formula.
   const cell = (v) => { const s = String(v ?? ''); return `"${(/^[=+\-@\t]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`; };
   const dollars = (n) => (n / 100).toFixed(2);
-  const head = ['Status', 'First name', 'Last name', 'Email', 'Phone', 'Emergency contact', 'Emergency phone', ...QUESTIONS.map((q) => q.short), 'Comments', 'Private note', 'Paid', 'Refunded', 'Waiver signature', 'Signed (Pacific)', 'Registered (Pacific)', 'Source', 'Stripe payment'];
-  const rows = regs.filter((r) => r.status !== 'expired' && r.status !== 'held').map((r) => [STATUS[r.status][0], r.first_name, r.last_name, r.email, r.phone, r.emergency_name, r.emergency_phone, ...QUESTIONS.map((q) => answerText(r, q.id)), r.comments, r.note, dollars(r.amount_cents), dollars(r.refunded_cents), r.signature, when(r.signed_at), when(r.confirmed_at), r.source, r.payment_intent]);
+  const head = ['Status', 'First name', 'Last name', 'Email', 'Phone', 'Emergency contact', 'Emergency phone', ...QUESTIONS.map((q) => q.short), 'Comments', 'Game answer', 'Private note', 'Paid', 'Refunded', 'Waiver signature', 'Signed (Pacific)', 'Registered (Pacific)', 'Source', 'Stripe payment'];
+  const rows = regs.filter((r) => r.status !== 'expired' && r.status !== 'held').map((r) => [STATUS[r.status][0], r.first_name, r.last_name, r.email, r.phone, r.emergency_name, r.emergency_phone, ...QUESTIONS.map((q) => answerText(r, q.id)), r.comments, r.game_text, r.note, dollars(r.amount_cents), dollars(r.refunded_cents), r.signature, when(r.signed_at), when(r.confirmed_at), r.source, r.payment_intent]);
   return `\ufeff${[head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`;
 }

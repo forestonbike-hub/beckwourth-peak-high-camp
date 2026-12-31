@@ -1,9 +1,10 @@
 // The registration rules: who holds a spot, when a payment counts, and how refunds and transfers work.
-import { EVENT } from '../../src/lib/gravel-social/event.js';
+import { EVENT, GAME } from '../../src/lib/gravel-social/event.js';
 import { WAIVER_TEXT } from '../../src/lib/gravel-social/waiver.js';
 import * as stripe from './stripe.js';
 import * as mail from './email.js';
 import { STARTING_TEXT, helpPhone, withPhone } from './rider-info.js';
+import { cleanLong } from './validate.js';
 
 const HOLD_MS = 31 * 60 * 1000;          // Stripe's shortest checkout is 30 minutes
 const MAX_HOLDS_PER_IP = 5;              // stops one computer from holding every spot
@@ -82,7 +83,7 @@ export async function releaseLapsed(c) {
 async function announce(c, id) {
   const [reg, event, n] = [await getReg(c, id), await getEvent(c), await counts(c)];
   const site = siteUrl(c);
-  await mail.send(c, { dedupe: `confirm:${id}`, registrationId: id, kind: 'Confirmation', to: reg.email, message: mail.confirmationEmail(reg, event, site, { text: withPhone((await getInfo(c)).text, c.env), url: infoUrl(c, event), phone: helpPhone(c.env) }) });
+  await mail.send(c, { dedupe: `confirm:${id}`, registrationId: id, kind: 'Confirmation', to: reg.email, message: mail.confirmationEmail(reg, event, site, { text: withPhone((await getInfo(c)).text, c.env), url: infoUrl(c, event), phone: helpPhone(c.env), gameUrl: gameUrl(c, id) }) });
   await mail.send(c, { dedupe: `notice:${id}`, registrationId: id, kind: 'Notice to High Camp', to: c.env.NOTIFY_EMAIL, message: mail.newRiderNotice(reg, n.taken, event.capacity, site) });
 }
 export const siteUrl = (c) => String(c.env.SITE_URL || c.origin || 'https://beckwourthpeakhighcamp.com').replace(/\/$/, '');
@@ -243,6 +244,53 @@ export async function finishInvite(c, token, fields, who) {
   await announce(c, id);
   await mail.send(c, { dedupe: `transferred:${old.id}`, registrationId: old.id, kind: 'Transfer finished', to: old.email, message: mail.transferredEmail(old, name) });
   return { id, status: 'confirmed', firstName: fields.first_name };
+}
+
+// ---- the question for the weekend's game
+
+const SPEECH_MODEL = '@cf/openai/whisper-large-v3-turbo';   // Cloudflare Workers AI
+const MAX_RECORDINGS = 20;                                   // each one costs a little, so a rider cannot send them forever
+
+export const gameUrl = (c, id) => `${siteUrl(c)}${GAME.page}?r=${id}`;
+export const getGameText = async (c, id) => (await c.db.prepare('SELECT text FROM game_answers WHERE registration_id=?').bind(id).first())?.text || '';
+
+// The registration's own long random ID is the key, and only the rider has it.
+async function gameRider(c, id) {
+  const reg = await getReg(c, id);
+  if (reg?.status !== 'confirmed') throw new Refused(`This link is only for registered riders. Text us at ${EVENT.phone} if you need help.`, 404);
+  return reg;
+}
+export async function openGame(c, id) {
+  const reg = await gameRider(c, id);
+  return { firstName: reg.first_name, text: await getGameText(c, reg.id) };
+}
+async function keepGameText(c, id, value) {
+  const text = cleanLong(value, GAME.maxText);
+  await c.db.prepare('INSERT INTO game_answers (registration_id, text, updated_at) VALUES (?,?,?) ON CONFLICT (registration_id) DO UPDATE SET text=excluded.text, updated_at=excluded.updated_at').bind(id, text, c.iso()).run();
+  return { text };
+}
+export async function typeGameAnswer(c, id, value) {
+  const reg = await gameRider(c, id);
+  if (!cleanLong(value, GAME.maxText)) throw new Refused('Type your answer first.', 422);
+  return keepGameText(c, reg.id, value);
+}
+
+const base64 = (bytes) => { let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(s); };
+
+// Turns a recording into text and keeps only the text.
+export async function hearGameAnswer(c, id, bytes) {
+  const reg = await gameRider(c, id);
+  const r = await c.db.prepare('INSERT INTO game_answers (registration_id, recordings, updated_at) VALUES (?,1,?) ON CONFLICT (registration_id) DO UPDATE SET recordings=recordings+1 WHERE recordings < ?').bind(reg.id, c.iso(), MAX_RECORDINGS).run();
+  if (r.meta.changes !== 1) throw new Refused('You have recorded this answer many times. Please type it instead.', 429);
+  let heard;
+  try {
+    heard = await c.env.AI.run(SPEECH_MODEL, { audio: base64(bytes), language: 'en', vad_filter: true });
+  } catch (e) {
+    console.error('gravel-social speech', e.name, String(e.message).slice(0, 200));
+    throw new Refused('We could not turn your recording into text. Send it again, or type your answer.', 502);
+  }
+  if (!cleanLong(heard?.text, GAME.maxText)) throw new Refused('We did not hear any words. Check your microphone and record again, or type your answer.', 422, 'silent');
+  return keepGameText(c, reg.id, heard.text);
 }
 
 // ---- cancellations and refunds

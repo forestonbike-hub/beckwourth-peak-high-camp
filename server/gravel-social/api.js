@@ -6,10 +6,23 @@ import { EVENT } from '../../src/lib/gravel-social/event.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 const MAX_BODY = 40000;
+const MAX_AUDIO = 4000000;   // about 4 MB. The page stops recording at two minutes and asks for a small file.
 
-async function body(request, url) {
+function ours(request, url) {
   const origin = request.headers.get('Origin');
   if (origin && origin !== url.origin) throw new svc.Refused('This request came from another website.', 403);
+}
+async function recording(request, url) {
+  ours(request, url);
+  if (!/^audio\/[a-z0-9.+-]+/.test(request.headers.get('Content-Type') || '')) throw new svc.Refused('Unexpected request.', 415);
+  const tooLong = () => new svc.Refused('That recording is too long. Try a shorter answer, or type it.', 413);
+  if (Number(request.headers.get('Content-Length')) > MAX_AUDIO) throw tooLong();
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (bytes.length > MAX_AUDIO) throw tooLong();
+  return bytes;
+}
+async function body(request, url) {
+  ours(request, url);
   if (!(request.headers.get('Content-Type') || '').startsWith('application/json')) throw new svc.Refused('Unexpected request.', 415);
   const text = await request.text();
   if (text.length > MAX_BODY) throw new svc.Refused('That is too much text.', 413);
@@ -58,6 +71,11 @@ export async function handleApi(request, c) {
     if (route === 'POST confirm') return json(await svc.checkPayment(c, (await body(request, url)).id));
 
     if (route === 'POST start-over') return json(await svc.startOver(c, (await body(request, url)).id));
+
+    // The question for the weekend's game: see it, type an answer, or send a recording.
+    if (route === 'GET game') return json(await svc.openGame(c, url.searchParams.get('id')));
+    if (route === 'POST game') { const input = await body(request, url); return json(await svc.typeGameAnswer(c, input.id, input.text)); }
+    if (route === 'POST game-audio') return json(await svc.hearGameAnswer(c, url.searchParams.get('id'), await recording(request, url)));
 
     if (route === 'POST stripe') {
       const text = await request.text();

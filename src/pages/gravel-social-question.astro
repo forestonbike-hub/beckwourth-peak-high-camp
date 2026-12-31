@@ -1,0 +1,68 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import GravelQuestion from '../components/GravelQuestion.astro';
+import { EVENT } from '../lib/gravel-social/event.js';
+
+// The game question on its own page, for riders who skipped it when they registered. The link is in the confirmation email.
+---
+
+<Layout
+  title="One Question for Riders | High Camp Gravel Social | June 11–13, 2027"
+  description="A question for registered riders of the High Camp Gravel Social, June 11–13, 2027."
+  ogImage="/images/events/gravel-social-riders-lost-sierra-forest-road.jpg"
+>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex" />
+    <!-- Moves the rider's private code out of the address before any analytics tag can read it. -->
+    <script is:inline>
+      (function () {
+        var m = location.search.match(/[?&]r=([0-9a-f-]{36})\b/);
+        if (!m) return;
+        window.gravelRider = m[1];
+        try { sessionStorage.setItem('gs-rider', m[1]); } catch (e) { /* private browsing */ }
+        history.replaceState(null, '', location.pathname);
+      })();
+    </script>
+  </Fragment>
+  <Nav />
+
+  <section class="relative bg-dark-nav overflow-hidden">
+    <div class="absolute inset-0 bg-cover bg-center opacity-45" style="background-image: url('/images/events/gravel-social-riders-lost-sierra-forest-road.jpg')"></div>
+    <div class="relative max-w-3xl mx-auto px-6 py-10 md:py-14">
+      <h1 class="font-heading text-4xl md:text-6xl font-bold uppercase tracking-wide text-white leading-none mb-3">High Camp Gravel Social</h1>
+      <p class="font-sans text-white text-lg">June 11–13, 2027 &bull; Lost Sierra, CA</p>
+    </div>
+  </section>
+
+  <section class="py-10 md:py-14 bg-cream">
+    <div class="max-w-3xl mx-auto px-6">
+      <noscript><p class="font-sans text-lg">This page needs JavaScript. You can also text us at {EVENT.phone}.</p></noscript>
+      <p id="gr-hello" class="font-sans text-lg text-charcoal/80 mb-6" role="status">One moment...</p>
+      <GravelQuestion />
+    </div>
+  </section>
+
+  <Footer />
+</Layout>
+
+<script>
+  import { EVENT } from '../lib/gravel-social/event.js';
+
+  const hello = document.getElementById('gr-hello') as HTMLElement;
+  let id = (window as any).gravelRider || '';
+  try { id ||= sessionStorage.getItem('gs-rider') || ''; } catch { /* private browsing */ }
+  (async () => {
+    if (!id) { hello.textContent = `Open the link in your confirmation email to answer the question, or text us at ${EVENT.phone}.`; return; }
+    try {
+      const r = await fetch(`/api/gravel-social/game?id=${id}`, { cache: 'no-store' });
+      const data = await r.json();
+      if (!r.ok) { hello.textContent = data.error; return; }
+      hello.textContent = `Hi ${data.firstName}, thanks for riding with us.`;
+      document.dispatchEvent(new CustomEvent('gravel-question', { detail: { id, text: data.text } }));
+    } catch {
+      hello.textContent = `We could not reach our server. Check your connection and reload the page, or text us at ${EVENT.phone}.`;
+    }
+  })();
+</script>

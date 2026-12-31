@@ -1,0 +1,167 @@
+---
+// The question riders answer out loud, for the weekend's game. It shows after registration and on the page
+// that the confirmation email links to. A page opens it with a "gravel-question" event: { id, text }.
+// The words are in src/lib/gravel-social/event.js. The server is server/gravel-social/ (GET and POST game, POST game-audio).
+import { GAME } from '../lib/gravel-social/event.js';
+
+const primary = 'bg-cobalt text-white hover:bg-blue-700 font-heading font-bold uppercase tracking-widest px-8 py-4 transition-colors disabled:bg-charcoal/40 disabled:hover:bg-charcoal/40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt';
+const plain = 'text-charcoal underline underline-offset-4 hover:text-cobalt font-sans font-bold px-2 py-4';
+const row = 'flex flex-wrap items-center gap-x-4 gap-y-1';
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+---
+
+<section id="gq" hidden aria-labelledby="gq-title" class="bg-white border border-charcoal/25 border-t-4 border-t-gold p-6 md:p-8 mb-10">
+  <h2 id="gq-title" class="font-heading text-xl font-bold uppercase tracking-wide text-charcoal mb-2">{GAME.title}</h2>
+  <p class="font-sans text-charcoal/80 mb-6">{GAME.intro}</p>
+  <p id="gq-question" class="font-heading text-2xl md:text-3xl font-bold text-charcoal leading-tight mb-2">{GAME.question}</p>
+  <p class="font-sans text-charcoal/80 mb-6">{GAME.hint}</p>
+
+  <p id="gq-note" role="status" class="font-sans font-bold mb-4 empty:hidden data-[bad=true]:text-red-700 data-[bad=false]:text-green-800"></p>
+
+  <div data-gq="start" tabindex="-1" class="focus:outline-none">
+    <p class="font-sans text-charcoal/80 mb-5">{GAME.notice}</p>
+    <div class={row}><button type="button" data-do="record" class={primary}>Start recording</button><button type="button" data-do="type" class={plain}>Type my answer instead</button></div>
+  </div>
+
+  <div data-gq="live" hidden tabindex="-1" class="focus:outline-none">
+    <p class="font-sans text-lg font-bold text-charcoal mb-5 flex items-center gap-3"><span class="h-3.5 w-3.5 rounded-full bg-red-600 motion-safe:animate-pulse" aria-hidden="true"></span>Recording <span aria-hidden="true" class="font-normal text-charcoal/80 tabular-nums"><span id="gq-clock">0:00</span> of {clock(GAME.maxSeconds)}</span></p>
+    <button type="button" data-do="stop" class={primary}>I'm done</button>
+  </div>
+
+  <div data-gq="wait" hidden tabindex="-1" class="focus:outline-none"><p class="font-sans text-lg font-bold text-charcoal">Turning your answer into text...</p><p class="font-sans text-charcoal/80 mt-1">This can take up to half a minute. Please keep this page open.</p></div>
+
+  <div data-gq="resend" hidden tabindex="-1" class="focus:outline-none">
+    <div class={row}><button type="button" data-do="send" class={primary}>Send it again</button><button type="button" data-do="record" class={plain}>Record again</button><button type="button" data-do="type" class={plain}>Type my answer instead</button></div>
+  </div>
+
+  <div data-gq="text" hidden tabindex="-1" class="focus:outline-none">
+    <label for="gq-answer" id="gq-label" class="block font-sans font-bold text-charcoal mb-1.5"></label>
+    <textarea id="gq-answer" rows="6" maxlength={GAME.maxText} aria-describedby="gq-question" class="w-full bg-white border border-charcoal/50 px-4 py-3 text-base text-charcoal focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus-visible:border-cobalt"></textarea>
+    <p data-typed class="font-sans text-charcoal/80 mt-2">Your words and your name will be part of a game with the other riders.</p>
+    <div class={`${row} mt-4`}><button type="button" data-do="save" class={primary} disabled>Save</button><button type="button" data-do="again" class={plain}></button></div>
+  </div>
+</section>
+
+<script>
+  import { EVENT, GAME } from '../lib/gravel-social/event.js';
+
+  const box = document.getElementById('gq') as HTMLElement;
+  const note = document.getElementById('gq-note') as HTMLElement;
+  const answer = document.getElementById('gq-answer') as HTMLTextAreaElement;
+  const label = document.getElementById('gq-label') as HTMLElement;
+  const clock = document.getElementById('gq-clock') as HTMLElement;
+  const button = (name: string) => box.querySelector(`[data-gq="text"] [data-do="${name}"]`) as HTMLButtonElement;
+  let id = '';
+  let saved = '';
+  let recorder: MediaRecorder | null = null;
+  let last: Blob | null = null;      // the newest recording, kept until the server has turned it into text
+  let busy = false;
+
+  function show(name: string, message = '', bad = false) {
+    box.querySelectorAll<HTMLElement>('[data-gq]').forEach((p) => { p.hidden = p.dataset.gq !== name; });
+    note.textContent = message;
+    note.dataset.bad = String(bad);
+    box.querySelector<HTMLElement>(`[data-gq="${name}"]`)!.focus({ preventScroll: true });
+    // Keeps the question in sight, below the sticky menu.
+    const top = document.getElementById('gq-question')!.getBoundingClientRect().top;
+    if (top < 100) window.scrollBy(0, top - 110);
+  }
+  const refresh = () => { const now = answer.value.trim(); button('save').disabled = busy || !now || now === saved; };
+  function edit(words: string, message = '', bad = false) {
+    label.textContent = words;
+    button('again').textContent = saved ? 'Record a new answer' : 'Record my answer instead';
+    refresh();
+    show('text', message, bad);
+  }
+  const type = (message = '') => edit(saved ? 'Your answer' : 'Type your answer', message, Boolean(message));
+
+  async function api(path: string, init: RequestInit) {
+    let r: Response;
+    let data: any;
+    try { r = await fetch(`/api/gravel-social/${path}`, init); data = await r.json(); } catch { throw new Error(`We could not reach our server. Check your connection and try again, or text us at ${EVENT.phone}.`); }
+    if (!r.ok) throw Object.assign(new Error(data.error), { code: data.code });
+    return data;
+  }
+
+  async function record() {
+    if (busy) return;
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { type('This browser cannot record. Please type your answer.'); return; }
+    busy = true;
+    let stream: MediaStream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch {
+      type('We could not use your microphone. Allow it in your browser and record again, or type your answer.');
+      return;
+    } finally { busy = false; refresh(); }
+    const kind = ['audio/webm;codecs=opus', 'audio/mp4'].find((k) => MediaRecorder.isTypeSupported(k));
+    const parts: Blob[] = [];
+    const r = new MediaRecorder(stream, { ...(kind ? { mimeType: kind } : {}), audioBitsPerSecond: 32000 });
+    const began = Date.now();
+    clock.textContent = '0:00';
+    const timer = window.setInterval(() => {
+      const s = Math.floor((Date.now() - began) / 1000);
+      clock.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      if (s >= GAME.maxSeconds) stop();
+    }, 250);
+    r.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+    r.onstop = () => {                // also runs when a phone call or a closed laptop ends the recording
+      clearInterval(timer);
+      stream.getTracks().forEach((t) => t.stop());
+      last = new Blob(parts, { type: (r.mimeType || kind || 'audio/webm').split(';')[0] });
+      send();
+    };
+    recorder = r;
+    r.start();
+    show('live');
+  }
+  function stop() { if (recorder?.state === 'recording') recorder.stop(); }
+
+  async function send() {
+    if (!last || busy) return;
+    busy = true;
+    show('wait');
+    try {
+      const out = await api(`game-audio?id=${id}`, { method: 'POST', headers: { 'Content-Type': last.type }, body: last });
+      last = null;
+      saved = out.text;
+      answer.value = saved;
+      busy = false;
+      edit('Here\'s what we heard. Fix anything we got wrong.', 'Your answer is saved. Thank you!');
+    } catch (e: any) {
+      busy = false;
+      show(e.code === 'silent' ? 'start' : 'resend', e.message, true);
+    }
+  }
+  async function save() {
+    busy = true;
+    refresh();
+    try {
+      const out = await api('game', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, text: answer.value }) });
+      saved = out.text;
+      answer.value = saved;
+      busy = false;
+      edit('Your answer', 'Your answer is saved. Thank you!');
+    } catch (e: any) {
+      busy = false;
+      refresh();
+      note.textContent = e.message;
+      note.dataset.bad = 'true';
+    }
+  }
+
+  answer.addEventListener('input', () => { refresh(); if (note.dataset.bad === 'false') note.textContent = ''; });
+  box.addEventListener('click', (e) => {
+    const what = (e.target as HTMLElement).closest<HTMLElement>('[data-do]')?.dataset.do;
+    if (what === 'record') record();
+    if (what === 'stop') stop();
+    if (what === 'send') send();
+    if (what === 'type') type();
+    if (what === 'save') save();
+    if (what === 'again') show('start');      // the recording notice shows again before every recording
+  });
+  document.addEventListener('gravel-question', (e) => {
+    ({ id, text: saved } = (e as CustomEvent).detail);
+    answer.value = saved;
+    box.hidden = false;
+    if (saved) edit('Your answer');
+  });
+</script>
