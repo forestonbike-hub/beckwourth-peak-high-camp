@@ -153,6 +153,19 @@ await t('the waiver is for riders 21 and older, with the 2026 typos fixed', asyn
   assert.ok(WAIVER_TEXT.includes('REPRESENT that I am at least 21 years of age') && WAIVER_TEXT.includes('Participants must be at least 21 years of age.'));
   assert.ok(!/\bminor|\b18\b|guardian|bicyle|racoons|may cannot|a Releasors/i.test(WAIVER_TEXT));
 });
+await t('the waiver has the eight sentences Forest added and not the two Forest removed', async () => {
+  for (const s of [
+    "I will wear a fastened helmet whenever I ride, and I will follow traffic laws, closures, and event rules.",
+    "I understand that the rides are self-guided and unsupported, that cell service and medical help may be far away, and that I am responsible for my own navigation, water, food, and repairs.",
+    "I accept the risks of riding and camping near other people, vehicles, campfires, and open water, including mistakes or careless acts by others.",
+    "If I drink alcohol, I accept the added risk, and I will not ride or drive while impaired.",
+    "I also release the owners of the bag drop, bag pickup, and other event locations, and the event's caterers and sponsors.",
+    "I accept the risk of loss or damage to bags and bikes carried for me, and of injury if I ride in an event vehicle.",
+    "I accept the risks of shared meals and facilities, including illness and allergic reactions, and I will tell High Camp about any serious allergy.",
+    "I understand that High Camp may change or cancel routes and activities because of fire, smoke, weather, or closures. The cancellation policy I agreed to controls refunds.",
+  ]) assert.equal(WAIVER_TEXT.split(s).length, 2, s);
+  assert.ok(!/trial by jury|cannot be modified/i.test(WAIVER_TEXT));
+});
 await t('saved rider info shows on the private page and in the next email', async () => {
   const w = await world();
   const key = w.db.raw.prepare('SELECT info_key FROM events').get().info_key;
