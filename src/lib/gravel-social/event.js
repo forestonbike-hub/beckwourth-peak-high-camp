@@ -103,13 +103,13 @@ export const CHECKLIST = [
 ];
 
 // The question riders answer out loud after they register. High Camp turns the answers into a game for the weekend.
-// DRAFT: Forest approves the question and the notice before they go live.
+// Forest wrote the intro, question, and hint and approved the notice on December 31, 2026. Any change needs Forest's yes.
 export const GAME = {
   page: '/gravel-social-question/',
   title: 'One quick question',
-  intro: 'During the weekend, we help riders meet each other and make new friends. So we\'d like you to answer one question for a game we\'ll play. Just talk, like in an interview. It doesn\'t have to be perfect. Say whatever you want.',
-  question: 'What\'s something you\'ve done that might surprise the other riders?',
-  hint: 'It can be big or small, on a bike or off. Details make the game better.',
+  intro: 'During the weekend, we like to help riders get to know each other, so we\'d like you to answer one quick question that we\'ll use in a game we\'ll play. Just talk, like in an interview. It doesn\'t have to be perfect or well-crafted. Please share whatever you want.',
+  question: 'Please share a cycling experience or unusual fact about you.',
+  hint: 'Do you have any strange, crazy, or favorite ride stories? Have you ridden in any interesting places? Chased by an ostrich? Bike toured and slept under a freeway overpass? We\'d love to hear it. Please share!',
   notice: 'We\'ll record your answer and turn it into text. Your words and your name will be part of a game with the other riders. By tapping Start recording, you agree to this.',
   maxSeconds: 120,
   maxText: 4000,
