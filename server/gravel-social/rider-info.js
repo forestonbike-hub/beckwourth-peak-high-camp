@@ -25,6 +25,7 @@ Stampede Reservoir: Off the side of the road, at the intersection of Dog Valley 
 GET READY TO RIDE
 
 - Check your bike and gear. Your tires should be in good shape with fresh sealant, and your brake pads should have plenty of pad left.
+- Bring your helmet. Every rider must wear one while riding.
 - Set up your bike to carry at least 2 liters of water, snacks, repair tools, and extra layers.
 - Pack water and snacks for Friday's ride. You can fill your bottles at Lift Co-Working.
 - Check the weather forecast for Portola before you pack.
@@ -33,7 +34,7 @@ WHAT TO PACK IN YOUR SHUTTLE BAG
 
 Bring one bag, and please keep the size and weight reasonable.
 
-- Tent (a 2-person tent if you are by yourself, please), ground pad, and sleeping bag. If you booked a cabin or the yurt, bedding is included.
+- Tent (if you are by yourself, please bring one no larger than a 2-person tent), ground pad, and sleeping bag. If you booked a cabin or the yurt, bedding is included.
 - Clothes for two nights, with long sleeves and pants for cool evenings and bugs
 - Rain jacket
 - Tennis shoes for walking the property and playing disc golf
