@@ -1,0 +1,5 @@
+# Copy this file to .dev.vars (never committed) and paste keys from the High Camp Stripe SANDBOX.
+# Never put a live key here. Without .dev.vars, dev.mjs runs with a stand-in for Stripe.
+STRIPE_KEY=
+STRIPE_PUBLISHABLE_KEY=
+STRIPE_WEBHOOK_SECRET=

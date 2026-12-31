@@ -47,6 +47,14 @@ const faqs = [
     a: 'Pack everything you need for two nights — clothes, tent, sleeping bag, towel, toiletries — into one duffel. Meet the shuttle vehicle in Truckee between 8–9am on Friday. If starting from Stampede Reservoir, drop your bag in Truckee first. After Sunday\'s ride, pick up your bag between 1 and 4pm at Truckee Brewing Company, 10001 Soaring Way, Unit A, Suite 110, Truckee, CA 96161.',
   },
   {
+    q: 'What if I have a special diet?',
+    a: 'Every planned meal has a vegetarian option. If you need something else, you can bring your own food. We have refrigerators at High Camp, and past riders have brought food for their own diets. Tell us when you register, so we can plan for it.',
+  },
+  {
+    q: 'Is there a minimum age?',
+    a: 'Yes. Every rider must be 21 or older.',
+  },
+  {
     q: 'How do I book a cabin or yurt?',
     a: 'Text us at 530-322-0322 and let us know which unit you\'d like. We\'ll confirm availability and get you set up. First come, first served. Everyone staying in a cabin or yurt still needs to register and pay for a Gravel Social spot separately.',
   },
@@ -75,7 +83,12 @@ const faqs = [
       <p class="text-gold font-heading text-sm font-bold uppercase tracking-widest mb-2">High Camp Hosted Event</p>
       <h1 class="font-heading text-5xl md:text-7xl font-bold uppercase tracking-wide text-white leading-none mb-3">High Camp<br>Gravel Social</h1>
       <p class="text-white/80 font-sans text-xl">June 11–13, 2027 &bull; Truckee to Portola &bull; Lost Sierra, CA</p>
-      <p class="mt-4 inline-block bg-gold text-charcoal font-heading font-bold uppercase tracking-widest text-sm px-4 py-2">Registration opens in December</p>
+      <p data-gs-soon class="[&[hidden]]:hidden mt-4 inline-block bg-gold text-charcoal font-heading font-bold uppercase tracking-widest text-sm px-4 py-2">Registration opens soon</p>
+      <!-- Shown only while registration is open in the dashboard (/gravel-social-admin/settings) -->
+      <div data-gs-open hidden class="mt-6">
+        <a href="/gravel-social-register/" data-gs-button class="[&[hidden]]:hidden inline-block bg-gold text-charcoal hover:bg-white font-heading font-bold uppercase tracking-widest px-8 py-4 transition-colors text-lg">Register now</a>
+        <p data-gs-left class="mt-3 text-white font-sans font-bold text-lg"></p>
+      </div>
     </div>
   </section>
 
@@ -128,8 +141,11 @@ const faqs = [
           <p class="font-sans text-lg text-charcoal/80 leading-relaxed mb-4">
             The rides are unsupported — we only suggest the routes. That said, they tend to be social, and the evenings are relaxing and restorative. Expect catered dinners, grab-and-go breakfasts, happy hours, campfires, and a disc golf course to keep you busy between rides.
           </p>
+          <p class="font-sans text-lg text-charcoal/80 leading-relaxed mb-4">
+            Routes are 60% gravel / 40% pavement with some non-technical singletrack. Designed for both seasoned and newer riders who enjoy beautiful scenery and good company over a podium finish.
+          </p>
           <p class="font-sans text-lg text-charcoal/80 leading-relaxed mb-8">
-            Routes are 60% gravel / 40% pavement with some non-technical singletrack. Designed for both seasoned and newer riders who enjoy beautiful scenery and good company over a podium finish. We're improving some of our 2026 routes for 2027, and the distances will be similar.
+            The plan for 2027 is the same as in 2026. Ride from Truckee to High Camp on Friday, ride a loop from High Camp on Saturday, and ride back to Truckee on Sunday. The routes you see here are our 2026 routes. We'll update some of them for 2027, and the distances will be similar.
           </p>
           <a href={RWGS_URL} target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-cobalt hover:text-blue-700 font-sans font-bold transition-colors">
             View the 2026 routes on Ride with GPS →
@@ -196,7 +212,7 @@ const faqs = [
           class="w-full"
         />
       </div>
-      <p class="mt-4 text-center font-sans text-charcoal/75">This map shows our 2026 routes. We're improving some of them for 2027, and the distances will be similar.</p>
+      <p class="mt-4 text-center font-sans text-charcoal/75">These are our 2026 routes: Truckee to High Camp, a loop from High Camp, and back to Truckee. The 2027 routes will be similar, with some updates.</p>
     </div>
   </section>
 
@@ -423,9 +439,15 @@ const faqs = [
 
   <!-- REGISTER CTA -->
   <section class="py-20 bg-cobalt text-white text-center">
-    <div class="max-w-3xl mx-auto px-6">
-      <h2 class="font-heading text-4xl md:text-5xl font-bold uppercase tracking-wide mb-4">Registration Opens in December</h2>
-      <p class="font-sans text-white/80 text-lg mb-8">Registration for the June 11–13, 2027 Gravel Social opens in December. Check back here or follow along on Instagram @beckwourthpeakhighcamp for the announcement. Questions in the meantime? Text us at 530-322-0322.</p>
+    <div data-gs-open hidden class="max-w-3xl mx-auto px-6">
+      <h2 class="font-heading text-4xl md:text-5xl font-bold uppercase tracking-wide mb-4">Save Your Spot</h2>
+      <p data-gs-left class="font-sans text-white text-lg mb-8"></p>
+      <a href="/gravel-social-register/" data-gs-button class="[&[hidden]]:hidden inline-block bg-white text-cobalt hover:bg-cream font-heading font-bold uppercase tracking-widest px-10 py-4 transition-colors text-lg">Register now</a>
+      <p class="font-sans text-white/90 mt-8">Questions? Text us at 530-322-0322.</p>
+    </div>
+    <div data-gs-soon class="max-w-3xl mx-auto px-6">
+      <h2 class="font-heading text-4xl md:text-5xl font-bold uppercase tracking-wide mb-4">Registration Opens Soon</h2>
+      <p class="font-sans text-white/80 text-lg mb-8">Registration for the June 11–13, 2027 Gravel Social opens soon. Check back here or follow along on Instagram @beckwourthpeakhighcamp for the announcement. Questions in the meantime? Text us at 530-322-0322.</p>
       <a href="https://www.instagram.com/beckwourthpeakhighcamp/" target="_blank" rel="noopener" class="inline-block bg-white text-cobalt hover:bg-cream font-heading font-bold uppercase tracking-widest px-10 py-4 transition-colors text-lg">
         Follow on Instagram
       </a>
@@ -434,3 +456,21 @@ const faqs = [
 
   <Footer />
 </Layout>
+
+<script>
+  // Asks how many spots are left. Until registration opens, or if this fails, the page stays as it is.
+  import { money } from '../lib/gravel-social/event.js';
+  (async () => {
+    try {
+      const r = await fetch('/api/gravel-social/status', { cache: 'no-store' });
+      if (!r.ok) return;
+      const s = await r.json();
+      if (!s.open) return;
+      const all = (sel: string) => document.querySelectorAll<HTMLElement>(sel);
+      all('[data-gs-left]').forEach((el) => { el.textContent = s.left ? `${s.left} of ${s.capacity} spots left. ${money(s.total)} per rider.` : 'Every spot is taken right now. Text us at 530-322-0322 to ask about openings.'; });
+      all('[data-gs-button]').forEach((el) => { el.hidden = !s.left; });
+      all('[data-gs-soon]').forEach((el) => { el.hidden = true; });
+      all('[data-gs-open]').forEach((el) => { el.hidden = false; });
+    } catch { /* leave the page as it is */ }
+  })();
+</script>
