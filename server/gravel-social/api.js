@@ -54,7 +54,7 @@ export async function handleApi(request, c) {
 
     if (route === 'GET invite') {
       const i = await svc.openInvite(c, url.searchParams.get('token') || '');
-      if (!i) return json({ error: `This link was already used or cancelled. Text us at ${EVENT.phone}.` }, 404);
+      if (!i) return json({ error: `This link was already used or canceled. Text us at ${EVENT.phone}.` }, 404);
       return json({ kind: i.kind, name: i.name, email: i.email, from: i.kind === 'transfer' ? `${i.from_first} ${i.from_last}` : '' });
     }
 

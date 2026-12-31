@@ -35,6 +35,7 @@ export const QUESTIONS = [
   {
     id: 'saturday', count: true, short: 'Saturday ride',
     label: 'On Saturday, how high do you plan to climb up the Sierra Buttes?',
+    hint: 'We may change the Saturday route. The distance and effort will be similar.',
     options: [
       { value: 'gold-lake', label: 'Gold Lake', note: 'About 50 miles and 4,500 feet of climbing' },
       { value: 'mills-peak', label: 'Mills Peak Lookout', note: 'About 57 miles and 5,500 feet of climbing' },
@@ -90,8 +91,9 @@ export const OTHER_FOOD = 'We also plan to serve ride snacks on Saturday and Sun
 export const DIET_NOTE = 'Do you have a special diet? You can bring your own food and keep it in our refrigerators. Tell us in the box below, so we can plan for it.';
 
 export const CANCEL_POLICY = 'If I cancel by April 30, 2027, I get 90% of my payment back. After April 30, 2027, I get no refund, but I can transfer my entry to another rider, who must register and sign the waiver. If a county order, a fire, or smoke cancels the event, I get a full refund.';
-// The same policy, written to the rider, for the confirmation email.
-export const CANCEL_POLICY_EMAIL = 'If you cancel by April 30, 2027, you get 90% of your payment back. After April 30, 2027, you get no refund, but you can transfer your entry to another rider, who must register and sign the waiver. If a county order, a fire, or smoke cancels the event, you get a full refund. To cancel or transfer, reply to this email.';
+// The same policy, written to the rider, for the event page and the confirmation email.
+export const CANCEL_POLICY_YOU = 'If you cancel by April 30, 2027, you get 90% of your payment back. After April 30, 2027, you get no refund, but you can transfer your entry to another rider, who must register and sign the waiver. If a county order, a fire, or smoke cancels the event, you get a full refund.';
+export const CANCEL_POLICY_EMAIL = `${CANCEL_POLICY_YOU} To cancel or transfer, reply to this email.`;
 
 // DRAFT: Forest approves these five lines, the agreement line, and the waiver before registration opens.
 export const CHECKLIST = [

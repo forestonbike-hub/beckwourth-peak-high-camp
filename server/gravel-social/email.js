@@ -71,10 +71,10 @@ export function confirmationEmail(r, event, site, info) {
 
 export function cancelEmail(r, cents) {
   return {
-    subject: `Your ${EVENT.name} registration is cancelled`,
+    subject: `Your ${EVENT.name} registration is canceled`,
     ...render([
       `Hi ${r.first_name},`,
-      `We cancelled your registration for the ${EVENT.name}, ${EVENT.dates}.`,
+      `We canceled your registration for the ${EVENT.name}, ${EVENT.dates}.`,
       cents > 0
         ? `We refunded ${money(cents)} to the card or bank account that paid for the registration. Most banks show a refund within 5 to 10 business days.`
         : 'This cancellation does not include a refund.',

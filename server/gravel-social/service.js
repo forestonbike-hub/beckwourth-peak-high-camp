@@ -206,7 +206,7 @@ export async function addByHand(c, { name, email, note }, who) {
 // The invited rider's answers and waiver. No payment.
 export async function finishInvite(c, token, fields, who) {
   const invite = await openInvite(c, token);
-  if (!invite) throw new Refused(`This link was already used or cancelled. Text us at ${EVENT.phone}.`, 409, 'invite');
+  if (!invite) throw new Refused(`This link was already used or canceled. Text us at ${EVENT.phone}.`, 409, 'invite');
   const other = await c.db.prepare("SELECT 1 AS x FROM registrations WHERE event_slug=? AND email=? AND status='confirmed'").bind(EVENT.slug, fields.email).first();
   if (other) throw new Refused(`${fields.email} is already registered. Each rider needs their own email address.`, 409, 'already');
   const cols = signedColumns(fields, await saveWaiver(c), who, c);
