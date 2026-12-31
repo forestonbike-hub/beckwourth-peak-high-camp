@@ -1,7 +1,8 @@
 // What a registered rider needs for the weekend. One text feeds the confirmation email and the private
 // rider info page (info-page.js). High Camp edits it in the dashboard, and the newest saved version is
 // used. The text below is only the starting point.
-// This repo is public: a personal phone number belongs in the saved version, not here.
+// This repo is public, so the riders' help number is never written here. It is the HELP_PHONE setting in
+// Cloudflare. {help phone} in the text becomes that setting, or High Camp's main number when it is not set.
 import { EVENT, BAG_DROP, BAG_PICKUP } from '../../src/lib/gravel-social/event.js';
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -43,7 +44,7 @@ Bring one bag, and please keep the size and weight reasonable.
 
 ROUTES
 
-We're improving some of our 2026 routes for 2027, and the distances will be similar. The links below show the 2026 routes, so you can plan. We'll add the 2027 route files to the rider info page before the event.
+The plan is the same as in 2026. Ride from Truckee to High Camp on Friday, ride a loop from High Camp on Saturday, and ride back to Truckee on Sunday. The links below show our 2026 routes. We'll update some of them for 2027, and the distances will be similar. We'll add the 2027 route files to the rider info page before the event.
 
 Navigate with the Ride with GPS app on your phone or with a GPS device. There is no mechanical or sweep support on the rides.
 
@@ -55,12 +56,16 @@ See the 2026 routes: https://ridewithgps.com/events/435768-gravel-social-june-20
 IF YOU NEED HELP ON A RIDE
 
 Medical emergency: Call 911. Cell service covers about 80% of the routes.
-Mechanical problem you cannot fix: Text us at ${EVENT.phone}. We may have a vehicle that can pick you up. It may take an hour to reach you, so please treat this as a last resort.
+Mechanical problem you cannot fix: Text us at {help phone}. We may have a vehicle that can pick you up. It may take an hour to reach you, so please treat this as a last resort.
 
 AT HIGH CAMP
 
 - The bathrooms have hand soap, shampoo, conditioner, and body wash.
-- High Camp has WiFi and great cell phone coverage.`;
+- High Camp has WiFi and great cell phone coverage.
+- We have refrigerators. If you plan to bring food for a special diet, tell us before the event so we can plan for it.`;
+
+export const helpPhone = (env) => String(env?.HELP_PHONE || '').trim() || EVENT.phone;
+export const withPhone = (text, env) => String(text).replaceAll('{help phone}', helpPhone(env));
 
 export const tidy = (v) => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
 

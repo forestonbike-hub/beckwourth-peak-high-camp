@@ -3,7 +3,7 @@ import { EVENT } from '../../src/lib/gravel-social/event.js';
 import { WAIVER_TEXT } from '../../src/lib/gravel-social/waiver.js';
 import * as stripe from './stripe.js';
 import * as mail from './email.js';
-import { STARTING_TEXT } from './rider-info.js';
+import { STARTING_TEXT, helpPhone, withPhone } from './rider-info.js';
 
 const HOLD_MS = 31 * 60 * 1000;          // Stripe's shortest checkout is 30 minutes
 const MAX_HOLDS_PER_IP = 5;              // stops one computer from holding every spot
@@ -82,7 +82,7 @@ export async function releaseLapsed(c) {
 async function announce(c, id) {
   const [reg, event, n] = [await getReg(c, id), await getEvent(c), await counts(c)];
   const site = siteUrl(c);
-  await mail.send(c, { dedupe: `confirm:${id}`, registrationId: id, kind: 'Confirmation', to: reg.email, message: mail.confirmationEmail(reg, event, site, { text: (await getInfo(c)).text, url: infoUrl(c, event) }) });
+  await mail.send(c, { dedupe: `confirm:${id}`, registrationId: id, kind: 'Confirmation', to: reg.email, message: mail.confirmationEmail(reg, event, site, { text: withPhone((await getInfo(c)).text, c.env), url: infoUrl(c, event), phone: helpPhone(c.env) }) });
   await mail.send(c, { dedupe: `notice:${id}`, registrationId: id, kind: 'Notice to High Camp', to: c.env.NOTIFY_EMAIL, message: mail.newRiderNotice(reg, n.taken, event.capacity, site) });
 }
 export const siteUrl = (c) => String(c.env.SITE_URL || c.origin || 'https://beckwourthpeakhighcamp.com').replace(/\/$/, '');

@@ -198,7 +198,7 @@ ${url ? `<p class="link">${esc(url)}</p><a class="button" style="margin-top:0" h
 <p class="muted">${now.created_at ? `Last saved ${when(now.created_at)} by ${esc(now.who)}.` : 'Nobody has saved a change yet. This is the starting text.'}</p></div>
 <div class="card"><h2>How to format it</h2><table>
 <tr><th>Heading</th><td>PARKING</td></tr><tr><th>Bullet</th><td>- Rain jacket</td></tr><tr><th>Labeled row</th><td>Truckee: The parking lot</td></tr>
-<tr><th>Link</th><td style="overflow-wrap:anywhere">Map: https://example.com</td></tr><tr><th>Button</th><td>A link like the one above, alone on its line</td></tr></table>
+<tr><th>Link</th><td style="overflow-wrap:anywhere">Map: https://example.com</td></tr><tr><th>Button</th><td>A link like the one above, alone on its line</td></tr><tr><th>Help number</th><td>{help phone}</td></tr></table>
 <p class="muted">Type a heading in capital letters. Leave a blank line between paragraphs.</p></div>
 ${versions.length ? `<div class="card"><h2>Earlier versions</h2>${versions.map((v) => `<details><summary>${when(v.created_at)}, ${esc(v.who)}</summary><pre style="margin-top:10px;overflow-wrap:anywhere">${esc(v.text)}</pre></details>`).join('')}</div>` : ''}</div></div>`, { who, flash, on: 'info' });
 }

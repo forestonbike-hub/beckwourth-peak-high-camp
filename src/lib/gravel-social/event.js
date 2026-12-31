@@ -87,9 +87,11 @@ export const QUESTIONS = [
 export const MENU_NOTE = 'This is our planned menu. We reserve the right to change the dishes, drinks, and caterers.';
 export const OTHER_FOOD = 'We also plan to serve ride snacks on Saturday and Sunday (PB&J sandwiches, chips, and fruit), water, bubbly water, soda, coffee, tea, beer, and NA beer.';
 
-export const CANCEL_POLICY = 'If I cancel by April 30, 2027, I get 90% of my payment back. After April 30, 2027, I get no refund. I can transfer my entry to another rider, who must register and sign the waiver.';
+export const DIET_NOTE = 'Do you have a special diet? You can bring your own food and keep it in our refrigerators. Tell us in the box below, so we can plan for it.';
+
+export const CANCEL_POLICY = 'If I cancel by April 30, 2027, I get 90% of my payment back. After April 30, 2027, I get no refund. If a county order, a fire, or smoke cancels the event, I get a full refund. I can transfer my entry to another rider, who must register and sign the waiver.';
 // The same policy, written to the rider, for the confirmation email.
-export const CANCEL_POLICY_EMAIL = 'If you cancel by April 30, 2027, you get 90% of your payment back. After April 30, 2027, you get no refund. You can transfer your entry to another rider, who must register and sign the waiver. To cancel or transfer, reply to this email.';
+export const CANCEL_POLICY_EMAIL = 'If you cancel by April 30, 2027, you get 90% of your payment back. After April 30, 2027, you get no refund. If a county order, a fire, or smoke cancels the event, you get a full refund. You can transfer your entry to another rider, who must register and sign the waiver. To cancel or transfer, reply to this email.';
 
 // DRAFT: Forest approves these five lines, the agreement line, and the waiver before registration opens.
 export const CHECKLIST = [

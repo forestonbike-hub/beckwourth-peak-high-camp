@@ -2,7 +2,7 @@
 // Anyone with the link can read it. Search engines are told to skip it, and no public page links to it.
 import { EVENT } from '../../src/lib/gravel-social/event.js';
 import { blocksHtml, esc } from './email.js';
-import { blocks } from './rider-info.js';
+import { blocks, helpPhone, withPhone } from './rider-info.js';
 import { getEvent, getInfo } from './service.js';
 
 const HEADERS = {
@@ -28,12 +28,12 @@ a:focus-visible{outline:3px solid #0E75D8;outline-offset:2px}
 const shell = (title, sub, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} | ${esc(EVENT.name)}</title><link rel="icon" href="/images/logos/favicon.png"><style>${CSS}</style></head><body>
 <header><div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div></header><main><div>${body}</div></main></body></html>`;
 
-export function infoPage({ event, info }) {
+export function infoPage({ event, info, env }) {
   const updated = info.created_at && new Date(info.created_at).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'long', day: 'numeric', year: 'numeric' });
   return shell('Rider info', `${EVENT.name}, ${EVENT.dates}${updated ? `. Last updated ${updated}.` : ''}`, blocksHtml([
-    ...blocks(info.text),
+    ...blocks(withPhone(info.text, env)),
     { h: 'Questions?' },
-    { p: ['First, check the ', { link: 'event page', url: EVENT.page }, `.${event.facebook_url ? ' Second, post your question in the Facebook group, because other riders may have the same one.' : ''} For anything else, email us at ${EVENT.email} or text us at ${EVENT.phone}.`] },
+    { p: ['First, check the ', { link: 'event page', url: EVENT.page }, `.${event.facebook_url ? ' Second, post your question in the Facebook group, because other riders may have the same one.' : ''} For anything else, email us at ${EVENT.email} or text us at ${helpPhone(env)}.`] },
     ...(event.facebook_url ? [{ button: 'Join the riders\' Facebook group', url: event.facebook_url }] : []),
   ]));
 }
@@ -45,5 +45,5 @@ export async function handleInfo(request, c) {
   const key = new URL(request.url).pathname.split('/').filter(Boolean).slice(1).join('/');
   const event = c.db && /^[0-9a-f]{32}$/.test(key) ? await getEvent(c) : null;
   if (!event?.info_key || event.info_key !== key) return reply(missing, 404);
-  return reply(infoPage({ event, info: await getInfo(c) }), 200);
+  return reply(infoPage({ event, info: await getInfo(c), env: c.env }), 200);
 }

@@ -40,7 +40,7 @@ const answerRows = (r) => QUESTIONS.map((q) => [q.short, answerText(r, q.id)]);
 const names = 'Forest and Annie\nBeckwourth Peak High Camp';
 const sign = `Questions? Reply to this email or text us at ${EVENT.phone}.\n\n${names}`;
 
-// info: { text, url }, the rider info as saved now and the link to its page.
+// info: { text, url, phone }, the rider info as saved now, the link to its page, and the riders' help number.
 export function confirmationEmail(r, event, site, info) {
   const lines = JSON.parse(event.lines || '[]').filter((l) => l.cents > 0);
   const paid = r.amount_cents > 0 && r.source === 'web';
@@ -61,7 +61,7 @@ export function confirmationEmail(r, event, site, info) {
       ...(paid ? [{ h: 'Your payment' }, { rows: [...receipt, ['Total paid', money(r.amount_cents)]] }] : []),
       ...(paid ? [{ h: 'If your plans change' }, CANCEL_POLICY_EMAIL] : []),
       { h: 'Questions?' },
-      `First, check the ${info.url ? 'rider info page and the ' : ''}event page.${event.facebook_url ? ' Second, post your question in the Facebook group, because other riders may have the same one.' : ''} For anything else, reply to this email or text us at ${EVENT.phone}.`,
+      `First, check the ${info.url ? 'rider info page and the ' : ''}event page.${event.facebook_url ? ' Second, post your question in the Facebook group, because other riders may have the same one.' : ''} For anything else, reply to this email or text us at ${info.phone}.`,
       names,
     ]),
   };

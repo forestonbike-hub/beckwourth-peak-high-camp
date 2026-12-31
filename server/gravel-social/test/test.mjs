@@ -10,6 +10,7 @@ import { handleInfo } from '../info-page.js';
 import { blocks, STARTING_TEXT } from '../rider-info.js';
 import * as svc from '../service.js';
 import { check, phone } from '../validate.js';
+import { WAIVER_TEXT } from '../../../src/lib/gravel-social/waiver.js';
 import { BAG_PICKUP_PLACE, CHECKLIST, MENU_NOTE, QUESTIONS } from '../../../src/lib/gravel-social/event.js';
 
 const SITE = 'https://highcamp.test';
@@ -125,7 +126,7 @@ await t('the emails give the bag pickup time and place and the short meal answer
 await t('the confirmation email covers everything riders were sent in 2026', async () => {
   const w = await world();
   await w.join();
-  const parts = ['fresh sealant', 'brake pads', 'at least 2 liters of water', 'repair tools', 'no mechanical or sweep support', 'weather forecast for Portola', 'Between 8 and 9 AM on Friday, June 11', 'shampoo, conditioner, and body wash', 'WiFi', 'size and weight reasonable', '2-person tent', 'ground pad', 'sleeping bag', 'Bug spray', 'long sleeves and pants', 'Battery pack', 'Tennis shoes', 'Towel', 'zip-top bag', 'Rain jacket', 'maps.app.goo.gl/iqii5Qf4CnJRjWCc9', 'maps.app.goo.gl/KUNq3itqeScx5emFA', 'there are bears', 'ridewithgps.com/events/', 'improving some of our 2026 routes for 2027', 'youtu.be/PNZeXZkkMBA', 'youtu.be/qPUjjl0LQ3I', 'rolls out at 9 AM', 'start by 8:15 AM', 'no water here', 'Call 911', 'about 80% of the routes', 'last resort', '/gravel-social-june-2027/', 'Forest and Annie', '530-322-0322'];
+  const parts = ['fresh sealant', 'brake pads', 'at least 2 liters of water', 'repair tools', 'no mechanical or sweep support', 'weather forecast for Portola', 'Between 8 and 9 AM on Friday, June 11', 'shampoo, conditioner, and body wash', 'WiFi', 'size and weight reasonable', '2-person tent', 'ground pad', 'sleeping bag', 'Bug spray', 'long sleeves and pants', 'Battery pack', 'Tennis shoes', 'Towel', 'zip-top bag', 'Rain jacket', 'maps.app.goo.gl/iqii5Qf4CnJRjWCc9', 'maps.app.goo.gl/KUNq3itqeScx5emFA', 'there are bears', 'ridewithgps.com/events/', 'ride a loop from High Camp on Saturday', 'update some of them for 2027', 'We have refrigerators', 'a county order, a fire, or smoke cancels the event, you get a full refund', 'youtu.be/PNZeXZkkMBA', 'youtu.be/qPUjjl0LQ3I', 'rolls out at 9 AM', 'start by 8:15 AM', 'no water here', 'Call 911', 'about 80% of the routes', 'last resort', '/gravel-social-june-2027/', 'Forest and Annie', '530-322-0322'];
   const m = w.emails('Confirmation')[0];
   for (const p of parts) for (const v of [m.text, m.html]) assert.ok(v.includes(p), p);
   assert.ok(!/facebook|massage|yoga/i.test(m.text) && m.text.includes('Text us at 530-322-0322. We may have a vehicle'));
@@ -134,6 +135,23 @@ await t('the confirmation email covers everything riders were sent in 2026', asy
   await w.join(2);
   const n = w.emails('Confirmation')[1].text;
   assert.ok(n.includes('https://www.facebook.com/groups/1/') && n.includes('post your question in the Facebook group'));
+});
+await t('the riders\' help number comes from the HELP_PHONE setting, and the code never holds it', async () => {
+  const w = await world({ env: { HELP_PHONE: ' 530-555-0142 (Pat\'s cell phone) ' } });
+  await w.join();
+  const m = w.emails('Confirmation')[0];
+  for (const v of [m.text, m.html.replaceAll('&#39;', "'")]) {
+    assert.equal(v.split('530-555-0142 (Pat\'s cell phone)').length, 3);   // the ride help row and the Questions line
+    assert.ok(!v.includes('530-322-0322') && !v.includes('{help phone}'));
+  }
+  const key = w.db.raw.prepare('SELECT info_key FROM events').get().info_key;
+  const page = await (await handleInfo(new Request(`${SITE}/gravel-social-info/${key}`), w.ctx())).text();
+  assert.equal(page.replaceAll('&#39;', "'").split('530-555-0142 (Pat\'s cell phone)').length, 3);
+  assert.ok(!page.includes('{help phone}'));
+});
+await t('the waiver is for riders 21 and older, with the 2026 typos fixed', async () => {
+  assert.ok(WAIVER_TEXT.includes('REPRESENT that I am at least 21 years of age') && WAIVER_TEXT.includes('Participants must be at least 21 years of age.'));
+  assert.ok(!/\bminor|\b18\b|guardian|bicyle|racoons|may cannot|a Releasors/i.test(WAIVER_TEXT));
 });
 await t('saved rider info shows on the private page and in the next email', async () => {
   const w = await world();
