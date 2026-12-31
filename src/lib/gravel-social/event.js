@@ -36,8 +36,8 @@ export const QUESTIONS = [
     id: 'saturday', count: true, short: 'Saturday ride',
     label: 'On Saturday, how high do you plan to climb up the Sierra Buttes?',
     options: [
-      { value: 'gold-lake', label: 'Gold Lake', note: '50 miles, 4,500 feet of climbing' },
-      { value: 'mills-peak', label: 'Mills Peak Lookout', note: '57 miles, 5,500 feet of climbing' },
+      { value: 'gold-lake', label: 'Gold Lake', note: 'About 50 miles and 4,500 feet of climbing' },
+      { value: 'mills-peak', label: 'Mills Peak Lookout', note: 'About 57 miles and 5,500 feet of climbing' },
     ],
   },
   {
@@ -82,7 +82,7 @@ export const QUESTIONS = [
   },
 ];
 
-// The caterers and the happy hour sponsor are not confirmed for 2027 (Forest, December 22, 2026). The event page
+// Both dinner caterers confirmed their 2027 dates in December 2026. The menu and the happy hour sponsor are still open. The event page
 // (gravel-social-june-2027.astro) gives the same menu and a longer version of this note.
 export const MENU_NOTE = 'This is our planned menu. We reserve the right to change the dishes, drinks, and caterers.';
 export const OTHER_FOOD = 'We also plan to serve ride snacks on Saturday and Sunday (PB&J sandwiches, chips, and fruit), water, bubbly water, soda, coffee, tea, beer, and NA beer.';

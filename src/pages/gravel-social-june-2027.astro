@@ -11,7 +11,7 @@ const days = [
     day: 'Day 1',
     label: 'Friday, June 11',
     title: 'Truckee to High Camp',
-    miles: '44, 66, or 77 miles',
+    miles: 'About 44, 66, or 77 miles',
     desc: 'Drop your bag at the Lift Co-Working parking lot and choose your distance. All routes converge at High Camp, where you\'ll pitch your tent (or check into your cabin or yurt), enjoy happy hour, a catered dinner, trivia, and a campfire with your fellow riders.',
     food: 'Planned dinner (subject to change): pasta, ravioli, and Caesar salad, with a vegetarian option.',
   },
@@ -19,7 +19,7 @@ const days = [
     day: 'Day 2',
     label: 'Saturday, June 12',
     title: 'Sierra Buttes Loop',
-    miles: '50 or 57 miles',
+    miles: 'About 50 or 57 miles',
     desc: 'Start with coffee and a grab-and-go breakfast, then ride a scenic loop up to the Sierra Buttes. Top out at Gold Lake (great for a swim) or push on to Mills Peak Lookout for some of the best views in the Lost Sierra. Grab lunch in Graeagle or the Brewing Lair in Blairsden. Back at camp: happy hour, a catered dinner, disc golf, trivia, and a campfire.',
     food: 'Planned dinner (subject to change): BBQ, salmon, potato salad, and cornbread, with a vegetarian option.',
   },
@@ -27,7 +27,7 @@ const days = [
     day: 'Day 3',
     label: 'Sunday, June 13',
     title: 'High Camp to Truckee',
-    miles: '46 or 62 miles',
+    miles: 'About 46 or 62 miles',
     desc: 'Pack your bag, grab coffee and breakfast, and choose your return route — different roads than Day 1. Optional lunch stop in Sierraville. After returning to your car, swing by Truckee Brewing Company (10001 Soaring Way, Unit A, Suite 110, Truckee) between 1 and 4pm to pick up your bag.',
     food: 'Coffee, breakfast, and ride snacks provided.',
   },
@@ -75,7 +75,7 @@ const faqs = [
       <p class="text-gold font-heading text-sm font-bold uppercase tracking-widest mb-2">High Camp Hosted Event</p>
       <h1 class="font-heading text-5xl md:text-7xl font-bold uppercase tracking-wide text-white leading-none mb-3">High Camp<br>Gravel Social</h1>
       <p class="text-white/80 font-sans text-xl">June 11–13, 2027 &bull; Truckee to Portola &bull; Lost Sierra, CA</p>
-      <p data-gs-soon class="[&[hidden]]:hidden mt-4 inline-block bg-gold text-charcoal font-heading font-bold uppercase tracking-widest text-sm px-4 py-2">Registration opens in December</p>
+      <p data-gs-soon class="[&[hidden]]:hidden mt-4 inline-block bg-gold text-charcoal font-heading font-bold uppercase tracking-widest text-sm px-4 py-2">Registration opens soon</p>
       <!-- Shown only while registration is open in the dashboard (/gravel-social-admin/settings) -->
       <div data-gs-open hidden class="mt-6">
         <a href="/gravel-social-register/" data-gs-button class="[&[hidden]]:hidden inline-block bg-gold text-charcoal hover:bg-white font-heading font-bold uppercase tracking-widest px-8 py-4 transition-colors text-lg">Register now</a>
@@ -134,10 +134,10 @@ const faqs = [
             The rides are unsupported — we only suggest the routes. That said, they tend to be social, and the evenings are relaxing and restorative. Expect catered dinners, grab-and-go breakfasts, happy hours, campfires, and a disc golf course to keep you busy between rides.
           </p>
           <p class="font-sans text-lg text-charcoal/80 leading-relaxed mb-8">
-            Routes are 60% gravel / 40% pavement with some non-technical singletrack. Designed for both seasoned and newer riders who enjoy beautiful scenery and good company over a podium finish.
+            Routes are 60% gravel / 40% pavement with some non-technical singletrack. Designed for both seasoned and newer riders who enjoy beautiful scenery and good company over a podium finish. We're improving some of our 2026 routes for 2027, and the distances will be similar.
           </p>
           <a href={RWGS_URL} target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-cobalt hover:text-blue-700 font-sans font-bold transition-colors">
-            View all routes on Ride with GPS →
+            View the 2026 routes on Ride with GPS →
           </a>
         </div>
         <div>
@@ -201,6 +201,7 @@ const faqs = [
           class="w-full"
         />
       </div>
+      <p class="mt-4 text-center font-sans text-charcoal/75">This map shows our 2026 routes. We're improving some of them for 2027, and the distances will be similar.</p>
     </div>
   </section>
 
@@ -368,7 +369,7 @@ const faqs = [
         <div class="py-7">
           <h3 class="font-heading text-lg font-bold uppercase tracking-wide text-charcoal mb-3">What meals are included?</h3>
           <p class="font-sans text-charcoal/75 leading-relaxed mb-4">Dinner on Friday and Saturday, and breakfast on Saturday and Sunday. For snacks on the ride, we'll have PB&J, fruit, and chips, and there are optional lunch stops in towns along each route. We also host happy hour on Friday and Saturday.</p>
-          <p class="font-sans text-charcoal/75 leading-relaxed mb-6 border-l-4 border-gold pl-4"><span class="font-bold text-charcoal">The menu and caterers are subject to change.</span> This is our planned menu, with a vegetarian option at every meal. We have not confirmed our 2027 caterers yet. We hope to bring back our 2026 caterers: Cuccia's in Graeagle for Friday dinner and Sierra Smokeshow in Blairsden for Saturday dinner. We reserve the right to change the dishes, drinks, caterers, and sponsors.</p>
+          <p class="font-sans text-charcoal/75 leading-relaxed mb-6 border-l-4 border-gold pl-4"><span class="font-bold text-charcoal">The menu and caterers are subject to change.</span> This is our planned menu, with a vegetarian option at every meal. Cuccia's in Graeagle plans to cater Friday dinner, and Sierra Smokeshow in Blairsden plans to cater Saturday dinner. We reserve the right to change the dishes, drinks, caterers, and sponsors.</p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <p class="font-heading text-sm font-bold uppercase tracking-wide text-charcoal mb-3 border-b border-charcoal/10 pb-2">Breakfasts (Both Days)</p>
@@ -434,8 +435,8 @@ const faqs = [
       <p class="font-sans text-white/90 mt-8">Questions? Text us at 530-322-0322.</p>
     </div>
     <div data-gs-soon class="max-w-3xl mx-auto px-6">
-      <h2 class="font-heading text-4xl md:text-5xl font-bold uppercase tracking-wide mb-4">Registration Opens in December</h2>
-      <p class="font-sans text-white/80 text-lg mb-8">Registration for the June 11–13, 2027 Gravel Social opens in December. Check back here or follow along on Instagram @beckwourthpeakhighcamp for the announcement. Questions in the meantime? Text us at 530-322-0322.</p>
+      <h2 class="font-heading text-4xl md:text-5xl font-bold uppercase tracking-wide mb-4">Registration Opens Soon</h2>
+      <p class="font-sans text-white/80 text-lg mb-8">Registration for the June 11–13, 2027 Gravel Social opens soon. Check back here or follow along on Instagram @beckwourthpeakhighcamp for the announcement. Questions in the meantime? Text us at 530-322-0322.</p>
       <a href="https://www.instagram.com/beckwourthpeakhighcamp/" target="_blank" rel="noopener" class="inline-block bg-white text-cobalt hover:bg-cream font-heading font-bold uppercase tracking-widest px-10 py-4 transition-colors text-lg">
         Follow on Instagram
       </a>

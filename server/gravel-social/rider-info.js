@@ -12,7 +12,7 @@ const LIFT = 'Map: https://maps.app.goo.gl/iqii5Qf4CnJRjWCc9';
 export const STARTING_TEXT = `BAG SHUTTLE AND START TIMES
 
 Friday bag drop: ${cap(BAG_DROP)}. Drop your bag here even if you start riding at Stampede Reservoir. ${LIFT}
-Friday start from Truckee: The group rolls out at 9 AM from the Lift Co-Working parking lot. You can start as soon as you drop your bag. If you are riding the 77-mile route, we suggest that you start by 8:15 AM.
+Friday start from Truckee: The group rolls out at 9 AM from the Lift Co-Working parking lot. You can start as soon as you drop your bag. If you are riding the longest route, about 77 miles, we suggest that you start by 8:15 AM.
 Friday start from Stampede Reservoir: Start whenever you like after you drop your bag in Truckee.
 Sunday bag pickup: ${cap(BAG_PICKUP)}. Map: https://www.google.com/maps/search/?api=1&query=Truckee+Brewing+Company+10001+Soaring+Way+Truckee+CA+96161
 
@@ -43,12 +43,14 @@ Bring one bag, and please keep the size and weight reasonable.
 
 ROUTES
 
+We're improving some of our 2026 routes for 2027, and the distances will be similar. The links below show the 2026 routes, so you can plan. We'll add the 2027 route files to the rider info page before the event.
+
 Navigate with the Ride with GPS app on your phone or with a GPS device. There is no mechanical or sweep support on the rides.
 
-Open the route files: https://ridewithgps.com/events/435768-gravel-social-june-2026
+See the 2026 routes: https://ridewithgps.com/events/435768-gravel-social-june-2026
 
 - Preview all three days in our 2026 routes video. Watch: https://youtu.be/PNZeXZkkMBA
-- Preview the 77-mile route for Friday. Watch: https://youtu.be/qPUjjl0LQ3I
+- Preview the 77-mile Friday route from 2026. Watch: https://youtu.be/qPUjjl0LQ3I
 
 IF YOU NEED HELP ON A RIDE
 

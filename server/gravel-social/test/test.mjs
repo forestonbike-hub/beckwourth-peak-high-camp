@@ -101,10 +101,10 @@ await t('every checklist box is required, including the Sunday bag pickup', asyn
   }
   assert.equal(CHECKLIST.length, 5);
 });
-await t('no page promises a caterer or sponsor that is not confirmed for 2027', async () => {
+await t('the event page keeps the right to change caterers, and only it names them', async () => {
   const read = (f) => readFileSync(new URL(`../../../src/pages/${f}.astro`, import.meta.url), 'utf8');
   const page = read('gravel-social-june-2027');
-  assert.ok(page.includes('We hope to bring back our 2026 caterers: Cuccia') && page.includes('We reserve the right to change the dishes, drinks, caterers, and sponsors.'));
+  assert.ok(page.includes('Cuccia\'s in Graeagle plans to cater Friday dinner, and Sierra Smokeshow in Blairsden plans to cater Saturday dinner.') && page.includes('We reserve the right to change the dishes, drinks, caterers, and sponsors.'));
   for (const name of ['Cuccia', 'Smokeshow', 'Alibi']) assert.equal(page.split(name).length, 2, name);
   assert.ok(page.includes('2026 Happy Hour Sponsor'));
   assert.ok(!/Cuccia|Smokeshow|Alibi/.test(JSON.stringify([QUESTIONS, CHECKLIST, MENU_NOTE]) + read('gravel-social-register')));
@@ -125,7 +125,7 @@ await t('the emails give the bag pickup time and place and the short meal answer
 await t('the confirmation email covers everything riders were sent in 2026', async () => {
   const w = await world();
   await w.join();
-  const parts = ['fresh sealant', 'brake pads', 'at least 2 liters of water', 'repair tools', 'no mechanical or sweep support', 'weather forecast for Portola', 'Between 8 and 9 AM on Friday, June 11', 'shampoo, conditioner, and body wash', 'WiFi', 'size and weight reasonable', '2-person tent', 'ground pad', 'sleeping bag', 'Bug spray', 'long sleeves and pants', 'Battery pack', 'Tennis shoes', 'Towel', 'zip-top bag', 'Rain jacket', 'maps.app.goo.gl/iqii5Qf4CnJRjWCc9', 'maps.app.goo.gl/KUNq3itqeScx5emFA', 'there are bears', 'ridewithgps.com/events/', 'youtu.be/PNZeXZkkMBA', 'youtu.be/qPUjjl0LQ3I', 'rolls out at 9 AM', 'start by 8:15 AM', 'no water here', 'Call 911', 'about 80% of the routes', 'last resort', '/gravel-social-june-2027/', 'Forest and Annie', '530-322-0322'];
+  const parts = ['fresh sealant', 'brake pads', 'at least 2 liters of water', 'repair tools', 'no mechanical or sweep support', 'weather forecast for Portola', 'Between 8 and 9 AM on Friday, June 11', 'shampoo, conditioner, and body wash', 'WiFi', 'size and weight reasonable', '2-person tent', 'ground pad', 'sleeping bag', 'Bug spray', 'long sleeves and pants', 'Battery pack', 'Tennis shoes', 'Towel', 'zip-top bag', 'Rain jacket', 'maps.app.goo.gl/iqii5Qf4CnJRjWCc9', 'maps.app.goo.gl/KUNq3itqeScx5emFA', 'there are bears', 'ridewithgps.com/events/', 'improving some of our 2026 routes for 2027', 'youtu.be/PNZeXZkkMBA', 'youtu.be/qPUjjl0LQ3I', 'rolls out at 9 AM', 'start by 8:15 AM', 'no water here', 'Call 911', 'about 80% of the routes', 'last resort', '/gravel-social-june-2027/', 'Forest and Annie', '530-322-0322'];
   const m = w.emails('Confirmation')[0];
   for (const p of parts) for (const v of [m.text, m.html]) assert.ok(v.includes(p), p);
   assert.ok(!/facebook|massage|yoga/i.test(m.text) && m.text.includes('Text us at 530-322-0322. We may have a vehicle'));
@@ -173,7 +173,7 @@ await t('saved rider info shows on the private page and in the next email', asyn
 });
 await t('rider info text turns into headings, rows, bullets, links, and buttons', async () => {
   const kinds = blocks(STARTING_TEXT).map((b) => Object.keys(b)[0]);
-  assert.deepEqual(kinds, ['h', 'rows', 'h', 'rows', 'h', 'list', 'h', 'p', 'list', 'h', 'p', 'button', 'list', 'h', 'rows', 'h', 'list']);
+  assert.deepEqual(kinds, ['h', 'rows', 'h', 'rows', 'h', 'list', 'h', 'p', 'list', 'h', 'p', 'p', 'button', 'list', 'h', 'rows', 'h', 'list']);
   assert.deepEqual(blocks('BRING THIS\nOne line\nsecond line\n\nNext one'), [{ h: 'BRING THIS' }, { p: ['One line', '\n', 'second line'] }, { p: ['Next one'] }]);
   assert.deepEqual(blocks('See the files: https://a.test/x'), [{ button: 'See the files', url: 'https://a.test/x' }]);
   assert.deepEqual(blocks('- Go to https://a.test/x, then ride. Map: https://b.test.'), [{ list: [['Go to ', { link: 'https://a.test/x', url: 'https://a.test/x' }, ', then ride. ', { link: 'Map', url: 'https://b.test' }, '.']] }]);
