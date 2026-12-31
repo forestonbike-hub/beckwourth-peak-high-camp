@@ -387,7 +387,7 @@ const emergency = [
       go(3);
       checkout.mount('#gs-checkout');
       const until = new Date(out.expiresAt);
-      $('gs-hold').textContent = `We're holding your spot until ${until.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}. Stripe handles your payment. We never see your card or bank details.`;
+      $('gs-hold').textContent = `We're holding your spot until ${until.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}. Stripe handles your payment.`;
       timer = window.setTimeout(() => { closeCheckout(); go(2); problem('Your hold on the spot ended because the payment was not finished. Click Continue to payment to try again.'); }, until.getTime() - Date.now());
     } catch (e: any) {
       const fields = e?.data?.fields;
