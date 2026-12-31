@@ -28,7 +28,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
     <button type="button" data-do="stop" class={primary}>I'm done</button>
   </div>
 
-  <div data-gq="wait" hidden tabindex="-1" class="focus:outline-none"><p class="font-sans text-lg font-bold text-charcoal">Turning your answer into text...</p></div>
+  <div data-gq="wait" hidden tabindex="-1" class="focus:outline-none"><p class="font-sans text-lg font-bold text-charcoal">Turning your answer into text...</p><p class="font-sans text-charcoal/80 mt-1">This can take up to half a minute. Please keep this page open.</p></div>
 
   <div data-gq="resend" hidden tabindex="-1" class="focus:outline-none">
     <div class={row}><button type="button" data-do="send" class={primary}>Send it again</button><button type="button" data-do="record" class={plain}>Record again</button><button type="button" data-do="type" class={plain}>Type my answer instead</button></div>
