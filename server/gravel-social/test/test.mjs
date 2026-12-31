@@ -11,7 +11,7 @@ import { blocks, STARTING_TEXT } from '../rider-info.js';
 import * as svc from '../service.js';
 import { check, phone } from '../validate.js';
 import { WAIVER_TEXT } from '../../../src/lib/gravel-social/waiver.js';
-import { BAG_PICKUP_PLACE, CHECKLIST, MENU_NOTE, QUESTIONS } from '../../../src/lib/gravel-social/event.js';
+import { BAG_PICKUP_PLACE, CHECKLIST, GAME, MENU_NOTE, QUESTIONS } from '../../../src/lib/gravel-social/event.js';
 
 const SITE = 'https://highcamp.test';
 const SECRET = 'whsec_test';
@@ -503,6 +503,68 @@ await t('the spreadsheet has every answer and defuses formulas', async () => {
   assert.equal(r.text.trim().split('\r\n').length, 2);
   assert.ok(r.text.includes('"\'=HYPERLINK(""http://evil.test"")"'));
   assert.ok(r.text.includes('"Somewhere else: Van"') && r.text.includes('"350.00"'));
+});
+// ---- the question for the weekend's game
+const RECORDING = new Uint8Array(100000).map((_, i) => i % 251);
+const speech = (say) => { const heard = []; return { heard, run: async (model, input) => { heard.push({ model, ...input }); return typeof say === 'function' ? say() : { text: say }; } }; };
+const sendAudio = async (w, id, { bytes = RECORDING, headers = {} } = {}) => {
+  const r = await handleApi(new Request(`${SITE}/api/gravel-social/game-audio?id=${id}`, { method: 'POST', body: bytes, headers: { 'Content-Type': 'audio/webm', Origin: SITE, ...headers } }), w.ctx());
+  return { status: r.status, ...(await r.json()) };
+};
+await t('game question: a spoken answer is saved as text with that rider, and the email links to it', async () => {
+  const AI = speech(' I once rode a unicycle\r\nacross Iowa. ');
+  const w = await world({ env: { AI } });
+  const { id } = await w.join();
+  await w.join(2);
+  const m = w.emails('Confirmation')[0];
+  for (const v of [m.text, m.html]) assert.ok(v.includes(`${SITE}${GAME.page}?r=${id}`));
+  assert.ok((await w.admin(`/rider/${id}`)).text.includes(`${GAME.page}?r=${id}`));
+  assert.deepEqual(await sendAudio(w, id), { status: 200, text: 'I once rode a unicycle\nacross Iowa.' });
+  assert.deepEqual([...Buffer.from(AI.heard[0].audio, 'base64')], [...RECORDING]);
+  assert.deepEqual(await w.api('GET', `game?id=${id}`), { status: 200, firstName: 'Pat', text: 'I once rode a unicycle\nacross Iowa.' });
+  assert.ok((await w.admin(`/rider/${id}`)).text.includes('I once rode a unicycle<br>across Iowa.'));
+  const list = (await w.admin('/game')).text;
+  assert.ok(list.includes('1 of 2 registered riders have answered') && list.includes('I once rode a unicycle<br>across Iowa.') && list.includes('No answer yet'));
+  assert.ok((await w.admin('/riders.csv')).text.includes('"I once rode a unicycle\nacross Iowa."'));
+  assert.ok(!JSON.stringify(w.db.raw.prepare('SELECT * FROM game_answers').all()).includes(AI.heard[0].audio.slice(0, 40)));
+});
+await t('game question: riders can type or fix the answer, and nobody else can answer', async () => {
+  const w = await world({ env: { AI: speech('x') } });
+  const { id } = await w.join();
+  const held = await w.sign(2);
+  assert.equal((await w.api('POST', 'game', { id, text: '<b>I met a bear</b>' })).text, '<b>I met a bear</b>');
+  assert.ok((await w.admin('/game')).text.includes('&lt;b&gt;I met a bear'));
+  assert.equal((await w.api('POST', 'game', { id, text: '  ' })).status, 422);
+  assert.equal((await w.api('POST', 'game', { id, text: 'y'.repeat(9000) })).text.length, GAME.maxText);
+  for (const other of [held.id, 'nope', '']) {
+    assert.equal((await w.api('GET', `game?id=${other}`)).status, 404);
+    assert.equal((await w.api('POST', 'game', { id: other, text: 'hi' })).status, 404);
+    assert.equal((await sendAudio(w, other)).status, 404);
+  }
+  assert.equal((await sendAudio(w, id, { headers: { Origin: 'https://evil.test' } })).status, 403);
+  assert.equal((await sendAudio(w, id, { headers: { 'Content-Type': 'text/plain' } })).status, 415);
+  assert.equal((await sendAudio(w, id, { bytes: new Uint8Array(4000001) })).status, 413);
+  await w.admin(`/rider/${id}/cancel`, { amount: '0' });
+  assert.equal((await w.api('GET', `game?id=${id}`)).status, 404);
+  assert.ok((await w.admin('/game')).text.includes('0 of 0'));
+});
+await t('game question: silence, a failure, and too many recordings keep the earlier answer', async () => {
+  let say = () => ({ text: 'First answer' });
+  const w = await world({ env: { AI: speech(() => say()) } });
+  const { id } = await w.join();
+  await sendAudio(w, id);
+  say = () => ({ text: ' ' });
+  assert.deepEqual([(await sendAudio(w, id)).code, (await w.api('GET', `game?id=${id}`)).text], ['silent', 'First answer']);
+  say = () => { throw new Error('model down'); };
+  assert.equal((await sendAudio(w, id)).status, 502);
+  say = () => ({ text: 'Later answer' });
+  let last; for (let i = 0; i < 18; i += 1) last = await sendAudio(w, id);
+  assert.equal(last.status, 429);
+  assert.equal((await w.api('GET', `game?id=${id}`)).text, 'Later answer');
+  const off = await world();
+  const rider = await off.join();
+  assert.match((await sendAudio(off, rider.id)).error, /type your answer/);
+  assert.equal((await off.api('POST', 'game', { id: rider.id, text: 'Typed' })).text, 'Typed');
 });
 await t('what riders type cannot run as code in the dashboard or an email', async () => {
   const w = await world();

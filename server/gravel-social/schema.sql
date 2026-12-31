@@ -63,6 +63,14 @@ CREATE TABLE IF NOT EXISTS waivers (
   created_at TEXT NOT NULL
 );
 
+-- What each rider said to the game question, as text. The recording is never stored.
+CREATE TABLE IF NOT EXISTS game_answers (
+  registration_id TEXT PRIMARY KEY REFERENCES registrations(id),
+  text TEXT NOT NULL DEFAULT '',
+  recordings INTEGER NOT NULL DEFAULT 0,     -- how many times this rider sent a recording
+  updated_at TEXT NOT NULL
+);
+
 -- A private link that lets one person register without paying.
 CREATE TABLE IF NOT EXISTS invites (
   token TEXT PRIMARY KEY,

@@ -102,6 +102,19 @@ export const CHECKLIST = [
   { id: 'cancel', text: CANCEL_POLICY },
 ];
 
+// The question riders answer out loud after they register. High Camp turns the answers into a game for the weekend.
+// DRAFT: Forest approves the question and the notice before they go live.
+export const GAME = {
+  page: '/gravel-social-question/',
+  title: 'One quick question',
+  intro: 'During the weekend, we help riders meet each other and make new friends. So we\'d like you to answer one question for a game we\'ll play. Just talk, like in an interview. It doesn\'t have to be perfect. Say whatever you want.',
+  question: 'What\'s something you\'ve done that might surprise the other riders?',
+  hint: 'It can be big or small, on a bike or off. Details make the game better.',
+  notice: 'We\'ll record your answer and turn it into text. Your words and your name will be part of a game with the other riders. By tapping Start recording, you agree to this.',
+  maxSeconds: 120,
+  maxText: 4000,
+};
+
 export const question = (id) => QUESTIONS.find((q) => q.id === id);
 export const answerLabel = (id, value) => question(id)?.options.find((o) => o.value === value)?.label || value || '';
 export const money = (cents) => `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

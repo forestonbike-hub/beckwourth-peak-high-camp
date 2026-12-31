@@ -1,5 +1,5 @@
 // Every email riders and High Camp receive, and the code that sends them.
-import { EVENT, QUESTIONS, CANCEL_POLICY_EMAIL, answerLabel, money } from '../../src/lib/gravel-social/event.js';
+import { EVENT, GAME, QUESTIONS, CANCEL_POLICY_EMAIL, answerLabel, money } from '../../src/lib/gravel-social/event.js';
 import { blocks } from './rider-info.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -40,7 +40,8 @@ const answerRows = (r) => QUESTIONS.map((q) => [q.short, answerText(r, q.id)]);
 const names = 'Forest and Annie\nBeckwourth Peak High Camp';
 const sign = `Questions? Reply to this email or text us at ${EVENT.phone}.\n\n${names}`;
 
-// info: { text, url, phone }, the rider info as saved now, the link to its page, and the riders' help number.
+// info: { text, url, phone, gameUrl }, the rider info as saved now, the link to its page, the riders' help number,
+// and this rider's private link to the game question.
 export function confirmationEmail(r, event, site, info) {
   const lines = JSON.parse(event.lines || '[]').filter((l) => l.cents > 0);
   const paid = r.amount_cents > 0 && r.source === 'web';
@@ -54,6 +55,7 @@ export function confirmationEmail(r, event, site, info) {
       ...(info.url ? ['We update the rider info page if anything changes. Check it again before you pack.', { button: 'Open the rider info page', url: info.url }] : []),
       { button: 'See the event page and itinerary', url: `${site}${EVENT.page}` },
       ...(event.facebook_url ? ['We post updates in our private Facebook group. You can also chat with other riders and plan carpools there.', { button: 'Join the riders\' Facebook group', url: event.facebook_url }] : []),
+      `If you have not answered our question for the weekend's game yet, you can do it now. It takes about a minute: "${GAME.question}"`, { button: 'Answer the question', url: info.gameUrl },
       ...blocks(info.text),
       { h: 'Your answers' },
       { rows: [...answerRows(r), ['Emergency contact', `${r.emergency_name}, ${r.emergency_phone}`], ...(r.comments ? [['Your note', r.comments]] : [])] },

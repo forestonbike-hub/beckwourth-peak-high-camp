@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import GravelQuestion from '../components/GravelQuestion.astro';
 import { createHash } from 'node:crypto';
 import { EVENT, QUESTIONS, CHECKLIST, MENU_NOTE, OTHER_FOOD, DIET_NOTE } from '../lib/gravel-social/event.js';
 import { WAIVER, WAIVER_TEXT, WAIVER_AGREE } from '../lib/gravel-social/waiver.js';
@@ -203,6 +204,7 @@ const emergency = [
       <div id="gs-done" hidden>
         <h2 id="gs-done-title" class="font-heading text-5xl md:text-6xl font-bold uppercase tracking-wide text-charcoal mb-4 focus:outline-none" tabindex="-1">You're in!</h2>
         <p id="gs-done-text" class="font-sans text-lg text-charcoal/80 mb-8"></p>
+        <GravelQuestion />
         <a href={EVENT.page} class={`inline-block ${primary}`}>See the routes and itinerary</a>
       </div>
     </div>
@@ -376,7 +378,7 @@ const emergency = [
     problem();
     try {
       const out = await api('register', { ...read(), waiverHash: form.dataset.waiver, invite: invite || undefined, replaces: held?.id });
-      if (invite) { finished(out.firstName); return; }
+      if (invite) { finished(out.firstName, out.id); return; }
       held = out;
       store.set('gs-held', out.id);
       const stripe = await loadStripe(out.publishableKey);
@@ -415,9 +417,9 @@ const emergency = [
       ((window as any).dataLayer ||= []).push({ event: 'gravel_social_registered', value: held!.total / 100, currency: 'USD' });
     }
     closeCheckout();
-    finished(r.firstName, r.status !== 'confirmed');
+    finished(r.firstName, id, r.status !== 'confirmed');
   }
-  function finished(firstName: string, pending = false) {
+  function finished(firstName: string, id: string, pending = false) {
     form.hidden = true;
     $('gs-facts').textContent = '';
     ['gs-answers', 'gs-invite', 'gs-held'].forEach(store.drop);
@@ -425,6 +427,8 @@ const emergency = [
     $('gs-done-text').textContent = pending
       ? `Thanks, ${firstName}. We are waiting for your bank to confirm the payment. We'll email ${val('email')} when it does.`
       : `See you June 11, ${firstName}. We're sending the details to ${val('email')}. If the email is not there in a few minutes, check your spam folder or text us at ${EVENT.phone}.`;
+    // The spoken question (GravelQuestion.astro). A rider whose payment is still clearing gets it by email.
+    if (!pending) document.dispatchEvent(new CustomEvent('gravel-question', { detail: { id, text: '' } }));
     $('gs-done').hidden = false;
     window.scrollTo(0, 0);
     $('gs-done-title').focus({ preventScroll: true });
@@ -464,7 +468,7 @@ const emergency = [
           const r = await api('start-over', { id: mine });
           store.drop('gs-held');
           held = null;
-          if (r.status === 'confirmed') { restore(); $('gs-loading').hidden = true; finished(r.firstName); return; }
+          if (r.status === 'confirmed') { restore(); $('gs-loading').hidden = true; finished(r.firstName, mine); return; }
         }
         const s = await api('status');
         if (!s.open) { closed('Registration is not open', `Questions? Text us at ${EVENT.phone}.`); return; }
