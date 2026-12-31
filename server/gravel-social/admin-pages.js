@@ -69,11 +69,12 @@ pre{white-space:pre-wrap;font:15px/1.6 Lato,sans-serif;margin:0}
 @media print{header,.noprint{display:none}body{background:#fff}.card{border:0;padding:0}}
 `;
 
+// The email_off marks stop Cloudflare from hiding email addresses on this page. The script that shows them again is blocked here.
 function page(title, body, { who, flash, on } = {}) {
   const nav = (href, label, key) => `<a href="${BASE}${href}"${on === key ? ' class="on" aria-current="page"' : ''}>${label}</a>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} | Gravel Social</title><link rel="icon" href="/images/logos/favicon.png"><style>${CSS}</style></head><body>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} | Gravel Social</title><link rel="icon" href="/images/logos/favicon.png"><style>${CSS}</style></head><body><!--email_off-->
 <header><div><b>Gravel Social 2027</b>${who ? `<nav style="display:flex;gap:20px">${nav('/', 'Riders', 'riders')}${nav('/game', 'Game answers', 'game')}${nav('/info', 'Rider info', 'info')}${nav('/settings', 'Settings', 'settings')}</nav><small>${esc(who)}</small>` : ''}</div></header>
-<main>${flash?.done ? `<p class="flash done" role="status">${esc(flash.done)}</p>` : ''}${flash?.problem ? `<p class="flash problem" role="alert">${esc(flash.problem)}</p>` : ''}${body}</main></body></html>`;
+<main>${flash?.done ? `<p class="flash done" role="status">${esc(flash.done)}</p>` : ''}${flash?.problem ? `<p class="flash problem" role="alert">${esc(flash.problem)}</p>` : ''}${body}</main><!--/email_off--></body></html>`;
 }
 
 export const refused = () => page('Sign in', '<div class="card"><h1>Sign in needed</h1><p>This page is for High Camp only. Open it again and sign in with an approved email address.</p></div>');

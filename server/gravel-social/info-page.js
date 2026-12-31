@@ -25,8 +25,9 @@ h2:first-child{margin-top:0!important}
 td:first-child{width:34%}
 a:focus-visible{outline:3px solid #0E75D8;outline-offset:2px}
 @media print{header{background:#fff;color:#000;padding:0 0 12px}main{padding:0}main>div{border:0;padding:0}}`;
-const shell = (title, sub, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} | ${esc(EVENT.name)}</title><link rel="icon" href="/images/logos/favicon.png"><style>${CSS}</style></head><body>
-<header><div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div></header><main><div>${body}</div></main></body></html>`;
+// The email_off marks stop Cloudflare from hiding email addresses on this page. The script that shows them again is blocked here.
+const shell = (title, sub, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} | ${esc(EVENT.name)}</title><link rel="icon" href="/images/logos/favicon.png"><style>${CSS}</style></head><body><!--email_off-->
+<header><div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div></header><main><div>${body}</div></main><!--/email_off--></body></html>`;
 
 export function infoPage({ event, info, env }) {
   const updated = info.created_at && new Date(info.created_at).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'long', day: 'numeric', year: 'numeric' });
